@@ -227,11 +227,11 @@ $('leg').textContent=ok?'0 A to '+m+' A':'Check the three thresholds.'}
 function clock(){return g('/rpc/Sys.GetStatus').then(s=>{$('clk').innerHTML=s.unixtime>1.7e9?'Clock: '+new Date((s.unixtime+(s.utc_offset||0))*1000).toISOString().slice(0,16).replace('T',' ')+(s.utc_offset===undefined?' (UTC)':'')+' <span class="ok">&#10003;</span>':'<span style="color:var(--warn)">&#9888; Clock unknown.</span>'}).catch(e=>{})}
 async function load(){
 const raw=await g('/rpc/KVS.Get?key=cc:cfg').then(r=>r.value).catch(e=>null);
-const [mc,sw,sy,di]=await Promise.all([scode('MailTpl').catch(e=>null),g('/rpc/Switch.GetConfig?id=0').catch(e=>null),g('/rpc/Sys.GetConfig'),g('/rpc/Shelly.GetDeviceInfo')]);
+const [mc,sw,sy,di]=await Promise.all([scode('MailTpl').catch(e=>null),g('/rpc/Switch.GetConfig?id=0'),g('/rpc/Sys.GetConfig'),g('/rpc/Shelly.GetDeviceInfo')]);
 MODEL=MODELS[di.model]||MODEL;
 const c=cfgParse(raw);let mt=null;try{mt=JSON.parse(mc)}catch(e){}if(!mt||typeof mt!=='object')mt=MAILD;
 CUT=cutOf(sw);let o=null;try{o=JSON.parse(raw)}catch(e){}PROP=!(o&&typeof o.y==='number')&&yProposal(CUT)!==cfgDef('y');
-const n={in_mode:(sw||{}).in_mode||'detached',tz:(sy.location||{}).tz||'',name:String((sy.device||{}).name||'')};
+const n={in_mode:sw.in_mode||'detached',tz:(sy.location||{}).tz||'',name:String((sy.device||{}).name||'')};
 const m={to:mt.to,cc:mt.cc,bcc:mt.bcc,subject:mt.subject===undefined?MAILD.subject:mt.subject,body:mt.body===undefined?MAILD.body:mt.body,lang:typeof mt.lang==='string'?mt.lang:''};
 const ex=await Promise.all(['WiFi','Cloud','BLE','MQTT'].map(x=>g('/rpc/'+x+'.GetConfig').catch(e=>null)));
 const ap=(ex[0]||{}).ap;n.ap=ap?{ssid:ap.ssid,enable:!!ap.enable}:null;n.cloud=ex[1]?!!ex[1].enable:null;n.ble=bleState(ex[2]);n.mqtt=ex[3]?!!ex[3].enable:null;n.dbg=dbgOn(sy);

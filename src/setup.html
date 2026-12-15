@@ -266,7 +266,7 @@ const raw=await g('/rpc/KVS.Get?key=cc:cfg').then(r=>r.value).catch(e=>null);
 const [mc,sw,ui,sy,di]=await Promise.all([scode('MailTpl').catch(e=>null),g('/rpc/Switch.GetConfig?id=0').catch(e=>null),g('/rpc/PLUGS_UI.GetConfig'),g('/rpc/Sys.GetConfig'),g('/rpc/Shelly.GetDeviceInfo')]);
 //@end
 //@if btnsw
-const [mc,sw,sy,di]=await Promise.all([scode('MailTpl').catch(e=>null),g('/rpc/Switch.GetConfig?id=0').catch(e=>null),g('/rpc/Sys.GetConfig'),g('/rpc/Shelly.GetDeviceInfo')]);
+const [mc,sw,sy,di]=await Promise.all([scode('MailTpl').catch(e=>null),g('/rpc/Switch.GetConfig?id=0'),g('/rpc/Sys.GetConfig'),g('/rpc/Shelly.GetDeviceInfo')]);
 //@end
 //@if !relay
 const [mc,sy,di]=await Promise.all([scode('MailTpl').catch(e=>null),g('/rpc/Sys.GetConfig'),g('/rpc/Shelly.GetDeviceInfo')]);
@@ -282,7 +282,7 @@ PROP=false;
 const n={in_mode:((ui.controls||{})['switch:0']||{}).in_mode||'detached',tz:(sy.location||{}).tz||'',name:String((sy.device||{}).name||'')};
 //@end
 //@if btnsw
-const n={in_mode:(sw||{}).in_mode||'detached',tz:(sy.location||{}).tz||'',name:String((sy.device||{}).name||'')};
+const n={in_mode:sw.in_mode||'detached',tz:(sy.location||{}).tz||'',name:String((sy.device||{}).name||'')};
 //@end
 //@if !relay
 const n={tz:(sy.location||{}).tz||'',name:String((sy.device||{}).name||'')};

@@ -64,8 +64,8 @@
       "path": "dist/install.html",
       "kind": "data",
       "enable": false,
-      "size": 31121,
-      "crc32": 718326965
+      "size": 31100,
+      "crc32": 2123506031
     }
   ],
   "builds": {
@@ -136,8 +136,8 @@
           "path": "dist/install.html",
           "kind": "data",
           "enable": false,
-          "size": 31121,
-          "crc32": 718326965
+          "size": 31100,
+          "crc32": 2123506031
         }
       ]
     },
@@ -207,8 +207,8 @@
           "path": "dist/install.html",
           "kind": "data",
           "enable": false,
-          "size": 31121,
-          "crc32": 718326965
+          "size": 31100,
+          "crc32": 2123506031
         }
       ]
     },
@@ -254,8 +254,8 @@
           "path": "dist/pro1pm/SetupHtml.html",
           "kind": "data",
           "enable": false,
-          "size": 33713,
-          "crc32": 3416978037
+          "size": 33692,
+          "crc32": 27810740
         },
         {
           "name": "MailTpl",
@@ -278,8 +278,8 @@
           "path": "dist/install.html",
           "kind": "data",
           "enable": false,
-          "size": 31121,
-          "crc32": 718326965
+          "size": 31100,
+          "crc32": 2123506031
         }
       ]
     }
