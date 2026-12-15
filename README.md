@@ -74,8 +74,8 @@ car charging before publishing. Tests run on real devices and in a headless brow
 ## Tested hardware
 
 ChargeLens was developed and tested on the Shelly **Plus Plug S** (Gen2), the Shelly **Plug S Gen3** (including
-rebranded variants that run Shelly firmware, e.g. EcoFlow x Shelly) and the Shelly **Plug PM Gen3**. The installer
-accepts only these models. "Tested" means only that the software was tested on them; it is no warranty of any kind, in particular
+rebranded variants that run Shelly firmware, e.g. EcoFlow x Shelly), the Shelly **Plug PM Gen3** and the Shelly
+**Pro 1PM** (DIN rail). The installer accepts only these models. "Tested" means only that the software was tested on them; it is no warranty of any kind, in particular
 not about safety (see the caution at the top). Other Shelly devices with metering may follow.
 
 | Model | Rating | Relay | LED ring | Notes |
@@ -83,6 +83,7 @@ not about safety (see the caution at the top). Other Shelly devices with meterin
 | Plus Plug S (Gen2, `SNPL-00112EU`) | 12 A / 2500 W | yes | yes | Reference model: the code targets its limits. |
 | Plug S Gen3 (`EF3PL-00112EU`, EcoFlow x Shelly) | 12 A / 2500 W | yes | yes | Same behaviour as the Plus Plug S. |
 | Plug PM Gen3 (`S3PL-30116EU`) | 16 A | **no** | yes | Metering only: see the warning below. |
+| Pro 1PM (`SPSW-201PE15UL`) | 15 A / 3450 W | yes | no LED ring | DIN rail, installed by an electrician; tested on Wi-Fi only; button modes on the setup page. |
 
 > [!WARNING]
 > **The Plug PM Gen3 has no relay.** ChargeLens logs the energy and shows the colours, but the plug **cannot switch

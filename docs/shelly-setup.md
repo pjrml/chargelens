@@ -14,12 +14,27 @@ install) a Wi-Fi network with internet access.
 
 Tested models: Shelly **Plus Plug S** (Gen2, `SNPL-00112EU`), Shelly **Plug S Gen3**, including rebranded variants
 that run Shelly firmware (for example EcoFlow x Shelly, `EF3PL-00112EU`), and Shelly **Plug PM Gen3**
-(`S3PL-30116EU`, metering only, no relay). Anything else is refused by the installer. "Tested" is no warranty of any kind, in particular not about safety: you use ChargeLens at your own
+(`S3PL-30116EU`, metering only, no relay) and Shelly **Pro 1PM** (`SPSW-201PE15UL`, DIN rail, with relay, no LED ring). Anything else is refused by the installer. "Tested" is no warranty of any kind, in particular not about safety: you use ChargeLens at your own
 risk (see the [README](../README.md)).
 
 > **Use a plug dedicated to ChargeLens.** We recommend that the plug runs **no other scripts**: ChargeLens needs
 > all 3 running script slots and most of the script memory, and it was tested only on plugs without other
 > scripts. A new or freshly reset plug is the best start. See the [README](../README.md).
+
+## Shelly Pro 1PM (DIN rail)
+
+The Pro 1PM is a DIN-rail device, not a plug. Wiring it into a distribution board must be done by a qualified
+electrician and is out of scope here: follow Shelly's own installation guide and your local rules. ChargeLens
+assumes a table rating of 15 A / 3450 W for the model `SPSW-201PE15UL`; check the rating on your device.
+
+It was tested on Wi-Fi only (not on Ethernet). Its own access point is named like `ShellyPro1PM-XXXXXX`. Sections 1
+to 3 below apply to it as they are, with these differences:
+
+1. The device has no LED ring: colours show only on the daily page.
+2. The device has no button hardening item: the installer and the setup page do not offer *button does nothing*
+   on it. Choose what the switch input does on the setup page instead ([configuration.md](configuration.md#button)).
+3. What the device does with the clock after a power cut is not tested yet; check the clock on the daily page
+   after a power-up and press *Set the clock from this phone* when it says *clock unknown*.
 
 ## 1. Power it and join its own network
 
@@ -115,7 +130,7 @@ Settings that ChargeLens handles later:
 | Shelly cloud | **Settings -> Cloud** (*Connectivity settings*) | Installer offers to turn it off. |
 | Bluetooth | **Settings -> Bluetooth** (*Enable*, *Enable RPC*) | Installer offers to turn it off. |
 | MQTT | **Settings -> MQTT** (*Connectivity settings*) | Installer offers to turn it off. |
-| Button | **Home -> Output (0) -> Detach switch**: *Attached* = the button toggles the relay, *Detached* = it does nothing | Installer offers to make the button do nothing (*Detached*). |
+| Button | **Home -> Output (0) -> Detach switch**: *Attached* = the button toggles the relay, *Detached* = it does nothing | Installer offers to make the button do nothing (*Detached*). Not on the Pro 1PM: pick its switch mode on the setup page. |
 | Access point | **Settings -> Access Point** (*Enable Access Point*, *Password protected network*) | Installer offers to turn it on with a WPA2 password, so you can reach the plug without your Wi-Fi. |
 | Websocket debug logs | **Settings -> Debug -> Websocket debug** | The installer turns them on to show its address in the script console, and turns them off again at the end (hardening). |
 

@@ -101,6 +101,21 @@ Notes:
 
 *Not on the Plug PM Gen3 (no relay, no button component).*
 
+**On the Shelly Pro 1PM** the card offers five modes for the switch input. It shows the current mode and writes
+only when you pick another one:
+
+- *does nothing*
+- *relay follows the switch*
+- *each switch change toggles the relay*
+- *each press toggles the relay (push button)*
+- *only turns the relay on*
+
+An unknown current mode is shown as *current: <value>* and left alone. ChargeLens never changes the input type or
+input 2. Importing a configuration exported from another model skips a button mode this device does not offer, with
+a notice, and imports the rest.
+
+**On the Plus Plug S and Plug S Gen3:**
+
 *Button does nothing* (default, `detached`) or *toggles the relay*. In the default mode only the page's relay
 toggle switches the relay, and button presses leave no trace (the plug emits no event for them). In the toggle mode
 the relay change is logged as an event with its source like any other.
@@ -123,6 +138,8 @@ There is one price, applied to everything shown.
   see [how-it-works.md](how-it-works.md)).
 
 ## LED ring
+
+*Not on the Shelly Pro 1PM (no LED ring): the setup page has no LED ring card there, and colours show only on the daily page.*
 
 Use the ring on or off, and brightness 5 to 100. With the ring off, ChargeLens writes "off" to it once and then
 leaves it alone. Colours: dark relay off; blue idle; green charging; yellow above the maximum; red anything else

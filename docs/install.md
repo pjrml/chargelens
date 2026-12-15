@@ -17,6 +17,10 @@ This installs everything from your phone or computer, with no tools. If it fails
 >
 > **The Plug PM Gen3 has no relay**: it cannot cut the load, and neither can ChargeLens. The installer shows a
 > "No cut-off" card instead and asks you to tick "I understand: this plug cannot switch the power off".
+>
+> **The Shelly Pro 1PM** (DIN rail, installed by an electrician) is installed the same way, from the device's web UI
+> over Wi-Fi (tested on Wi-Fi only). The installer does not read the LED ring settings and does not change the
+> input mode of the Pro: there is no button hardening item on it.
 
 ## Before you start
 
@@ -106,13 +110,13 @@ GitHub, so the browser needs internet. The page then runs these checks and scree
 
 | Screen | What it means |
 |---|---|
-| Tested model | The model is on the allow-list of tested models (Plus Plug S Gen2, Plug S Gen3, EcoFlow variant, Plug PM Gen3). Otherwise it stops. |
+| Tested model | The model is on the allow-list of tested models (Plus Plug S Gen2, Plug S Gen3, EcoFlow variant, Plug PM Gen3, Pro 1PM). Otherwise it stops. |
 | Firmware | Must be up to date. If an update is offered, update first ([shelly-setup.md](shelly-setup.md)) and open the page again. |
 | Use at your own risk | The disclaimer of the README, shown again before anything is written. |
 | Charger (Plug PM Gen3: No cut-off) | Shows the relay protection values read from the plug (for example "The plug cuts the power above 12 A / 2500 W / 280 V"). Tick the box "My charger is limited below these values". If the plug's values cannot be read, it says so: check them in the Shelly web UI (Output protections) first. On the Plug PM Gen3, which has no relay, the card says that the plug cannot cut the load and you tick "I understand: this plug cannot switch the power off". |
 | Other scripts | Lists scripts that must be stopped or disabled to fit the 3-script limit. Nothing is deleted. |
 | Setup | Optional: time zone from this phone, the plug's access point (SSID and a WPA2 password of at least 8 characters). |
-| Hardening | Cloud, Bluetooth and MQTT off, button does nothing, websocket debug logs off (all ticked by default; each says what you lose), and an optional "Forget the home Wi-Fi at the end (recommended)" (off by default). |
+| Hardening | Cloud, Bluetooth and MQTT off, button does nothing (not offered on the Pro 1PM), websocket debug logs off (all ticked by default; each says what you lose), and an optional "Forget the home Wi-Fi at the end (recommended)" (off by default). |
 | Progress | Downloads each file, checks size and checksum, writes the scripts, reads them back, starts the meter and waits for the page. |
 
 On the Plug PM Gen3 the page looks like this (the *No cut-off* card replaces *Charger*, with a required tick):

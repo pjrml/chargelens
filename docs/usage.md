@@ -38,6 +38,10 @@ in its band for 10 seconds (the band hold time), so short spikes do not make it 
 
 The ring can be dimmed or turned off on the setup page; the plug keeps counting either way.
 
+On the Shelly Pro 1PM there is no ring: the same colours show only on the daily page, and the same clock rule
+applies (*clock unknown* and *Set the clock from this phone*). What the Pro does with the clock after a power cut
+is not tested yet.
+
 On the Plug PM Gen3 (no relay) the ring is never dark: it shows blue, red, green and yellow by current (purple and
 orange when the clock is unknown), and nothing is cut at any colour.
 

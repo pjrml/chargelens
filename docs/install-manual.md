@@ -14,6 +14,11 @@ plug's web UI. It is longer, but always works.
 `https://raw.githubusercontent.com/pjrml/chargelens/<tag>/dist/plugpmg3/<file>`. That plug has no relay and cannot
 cut the load.
 
+**Pro 1PM:** use the files in `dist/pro1pm/` instead of `dist/` (the `Installer` stays in `dist/`); the raw link
+pattern becomes `https://raw.githubusercontent.com/pjrml/chargelens/<tag>/dist/pro1pm/<file>`. The table below
+applies as it is (the `Led` script only computes the colour band for the sessions; the device has no LED ring).
+Skip the *button does nothing* part of step 5 under *Start*: on the Pro, pick the switch mode on the setup page.
+
 Prerequisites as in [install.md](install.md): a tested plug model, firmware up to date, and no other scripts running
 (the plug runs at most 3 at once).
 
