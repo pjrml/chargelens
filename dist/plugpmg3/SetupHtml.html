@@ -111,6 +111,7 @@ s += "}";
 return u8len(s) > 253 ? null : s;
 }
 const MODELS={"SNPL-00112EU":{gen:2,maxA:12,maxW:2500,build:"plugs",relay:1,btn:"ui"},"EF3PL-00112EU":{gen:3,maxA:12,maxW:2500,build:"plugs",relay:1,btn:"ui"},"S3PL-30116EU":{gen:3,maxA:16,maxW:3680,build:"plugpmg3",relay:0,btn:0},"SPSW-201PE15UL":{gen:2,maxA:15,maxW:3450,build:"pro1pm",relay:1,btn:"sw"}};
+const curOf=sw=>sw&&typeof sw.current==='number'?sw.current:sw&&sw.output===false?0:null;
 const idleOk=(st,ss,current,cfg)=>(ss===null||ss===undefined)&&typeof current==='number'&&current<=cfg.r;
 function ssState(code,value){if(code)return code===-105?null:'?';try{return JSON.parse(value)}catch(e){return '?'}}
 const NOCUT='This device has no relay: it cannot cut the load, and ChargeLens cannot either. Overload protection is only the circuit breaker. Keep your charger below the device rating (16 A) and the circuit rating.';
@@ -271,7 +272,7 @@ if(id==='im')$('imf').click();
 if(id==='ia'&&IMP){$('ia').disabled=true;await runPlan(writePlan(OLD,IMP),'im_res','Imported. Live within about a minute.');IMP=null;$('im_go').innerHTML='';try{await load()}catch(x){}}
 if(id==='up'){$('up_res').textContent='';try{const L=await g('/rpc/Script.List'),s=L.scripts.find(x=>x.name==='Installer');if(!s){$('up_res').textContent='The installer is not on this device yet. See the documentation for how to update.';return}
 const ss=await rpc('KVS.Get',{key:'cc:ss'}).then(r=>ssState(0,r.value),e=>ssState(e.code||-1,'')),sw=await g('/rpc/PM1.GetStatus?id=0'),cr=await g('/rpc/KVS.Get?key=cc:cfg').then(r=>r.value).catch(()=>null);
-if(!idleOk(null,ss,sw.current,cfgParse(cr))){$('up_res').textContent='An open charging session or current above the residual threshold: update after charging.';return}
+if(!idleOk(null,ss,curOf(sw),cfgParse(cr))){$('up_res').textContent='An open charging session or current above the residual threshold: update after charging.';return}
 for(const n of['Led','Page']){const o=L.scripts.find(x=>x.name===n);if(o)await rpc('Script.Stop',{id:o.id}).catch(x=>{})}
 await rpc('Script.Start',{id:s.id});location.href='/script/'+s.id+'/install'}catch(x){$('up_res').textContent='Could not start the installer: '+x.message;try{const L=await g('/rpc/Script.List');for(const o of L.scripts)if((o.name==='Led'||o.name==='Page')&&!o.running)await rpc('Script.Start',{id:o.id}).catch(y=>{})}catch(y){}}}});
 document.addEventListener('change',e=>{if(e.target.id==='imf'&&e.target.files[0])importFile(e.target.files[0])});

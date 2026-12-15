@@ -484,3 +484,10 @@ t("rate_text", function () {
   eq("pm", rateText(MODELS["S3PL-30116EU"]), "16 A / 3680 W");
   eq("none", rateText(null), null);
 });
+t("cur_of", function () {
+  eq("number", curOf({output: true, current: 1.5}), 1.5);
+  eq("off, no reading (Pro after a power-up)", curOf({output: false}), 0);
+  eq("on, no reading", curOf({output: true}), null);
+  eq("pm1, no output field", curOf({current: 0.2}), 0.2);
+  eq("null", curOf(null), null);
+});

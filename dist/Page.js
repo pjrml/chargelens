@@ -46,7 +46,7 @@ let h = J(R, null);
 if (!h) h = {c: 0, o: 0, t: 0, pb: 0, po: 0, dk: "", dw: 0};
 let g = A(f, "m");
 if (!Y(g)) g = h.dk ? h.dk.slice(0, 6) : "";
-let x = {w: F.apower, a: F.current, v: F.voltage, on: F.output, e: F.aenergy.total,
+let x = {w: F.apower || 0, a: F.current || 0, v: F.voltage || 0, on: F.output, e: F.aenergy.total,
 unix: Q.unixtime || 0, off: Q.utc_offset || 0, up: Q.uptime, st: h, k: g, m: "", er: F.errors || []};
 if (!g) { E(b, x); return; }
 z("cc:m:" + g, function (af) { x.m = af || ""; E(b, x); });

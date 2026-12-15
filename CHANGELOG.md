@@ -13,6 +13,9 @@
   from another plug family is refused as before.
 - Pro 1PM: tested after a power cut on site (meter restarts by itself, totals kept, relay restored by the Pro's own
   setting).
+- Pro 1PM: after a power-up with the relay off the firmware leaves out power, current and voltage until the relay
+  is switched; the daily page shows 0 W and *Check for updates* no longer refuses with "current above the residual
+  threshold".
 - All models: the pages say "device" instead of "plug", and the installer's Charger card and the setup's Relay
   protection card show the model rating next to the device's own cut-off values.
 - Plus Plug S, Plug S Gen3 and Plug PM Gen3: no other change.

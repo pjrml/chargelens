@@ -24,8 +24,8 @@
       "path": "dist/Page.js",
       "kind": "code",
       "enable": false,
-      "size": 4479,
-      "crc32": 3359189881
+      "size": 4494,
+      "crc32": 3843374864
     },
     {
       "name": "PageHtml",
@@ -40,8 +40,8 @@
       "path": "dist/SetupHtml.html",
       "kind": "data",
       "enable": false,
-      "size": 34217,
-      "crc32": 1964687091
+      "size": 34306,
+      "crc32": 4149454924
     },
     {
       "name": "MailTpl",
@@ -64,8 +64,8 @@
       "path": "dist/install.html",
       "kind": "data",
       "enable": false,
-      "size": 31032,
-      "crc32": 1562195468
+      "size": 31121,
+      "crc32": 718326965
     }
   ],
   "builds": {
@@ -96,8 +96,8 @@
           "path": "dist/Page.js",
           "kind": "code",
           "enable": false,
-          "size": 4479,
-          "crc32": 3359189881
+          "size": 4494,
+          "crc32": 3843374864
         },
         {
           "name": "PageHtml",
@@ -112,8 +112,8 @@
           "path": "dist/SetupHtml.html",
           "kind": "data",
           "enable": false,
-          "size": 34217,
-          "crc32": 1964687091
+          "size": 34306,
+          "crc32": 4149454924
         },
         {
           "name": "MailTpl",
@@ -136,8 +136,8 @@
           "path": "dist/install.html",
           "kind": "data",
           "enable": false,
-          "size": 31032,
-          "crc32": 1562195468
+          "size": 31121,
+          "crc32": 718326965
         }
       ]
     },
@@ -183,8 +183,8 @@
           "path": "dist/plugpmg3/SetupHtml.html",
           "kind": "data",
           "enable": false,
-          "size": 31275,
-          "crc32": 2026669871
+          "size": 31364,
+          "crc32": 4006914651
         },
         {
           "name": "MailTpl",
@@ -207,8 +207,8 @@
           "path": "dist/install.html",
           "kind": "data",
           "enable": false,
-          "size": 31032,
-          "crc32": 1562195468
+          "size": 31121,
+          "crc32": 718326965
         }
       ]
     },
@@ -238,8 +238,8 @@
           "path": "dist/pro1pm/Page.js",
           "kind": "code",
           "enable": false,
-          "size": 4479,
-          "crc32": 3359189881
+          "size": 4494,
+          "crc32": 3843374864
         },
         {
           "name": "PageHtml",
@@ -254,8 +254,8 @@
           "path": "dist/pro1pm/SetupHtml.html",
           "kind": "data",
           "enable": false,
-          "size": 33624,
-          "crc32": 2643486173
+          "size": 33713,
+          "crc32": 3416978037
         },
         {
           "name": "MailTpl",
@@ -278,8 +278,8 @@
           "path": "dist/install.html",
           "kind": "data",
           "enable": false,
-          "size": 31032,
-          "crc32": 1562195468
+          "size": 31121,
+          "crc32": 718326965
         }
       ]
     }

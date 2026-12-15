@@ -64,6 +64,7 @@ const hdrVer=l=>{const m=/^(?:\/\/|<!--) ChargeLens \w+ v(\d+\.\d+\.\d+(?:-[0-9A
 /* never go back to an older release than the one on the plug (installed = Meter header version, ver = what would be installed) */
 const downgradeBlocked=(installed,ver)=>!!installed&&semverGt(installed,ver);
 /* update gate (design B4 rule a): no open session (cc:ss parsed; null = none) and current not above the residual threshold r */
+const curOf=sw=>sw&&typeof sw.current==='number'?sw.current:sw&&sw.output===false?0:null;
 const idleOk=(st,ss,current,cfg)=>(ss===null||ss===undefined)&&typeof current==='number'&&current<=cfg.r;
 const baseUrl=(q,repo,tag)=>q?(/\/$/.test(q)?q:q+'/'):'https://raw.githubusercontent.com/'+repo+'/'+tag+'/';
 const isDefaultBase=(b,repo,tag)=>b===baseUrl('',repo,tag)||b===baseUrl('',repo,'main');
@@ -131,7 +132,7 @@ let HM='',DI={},MODEL=null,CUT=null,REL=null,PLAN=null,LAT=null,CUR={},BASE=CL.b
 function loadTag(tag){if(!tagOk(tag)||!SELF)throw new Error('bad tag');location.href='/script/'+SELF+'/install?tag='+tag}
 async function idle(){const ss=await rpc('KVS.Get',{key:'cc:ss'}).then(r=>ssState(0,r.value),e=>ssState(e.code||-1,''));
 const sw=await g(meterUrl(MODEL)),raw=await g('/rpc/KVS.Get?key=cc:cfg').then(r=>r.value).catch(()=>null);
-return idleOk(null,ss,sw.current,cfgParse(raw))}
+return idleOk(null,ss,curOf(sw),cfgParse(raw))}
 async function gather(){const L=await list(),H={};
 for(const f of REL.files)if(OWN.indexOf(f.name)<0&&f.name!=='MailTpl'){const id=idOf(L,f.name);if(id!==null)H[f.name]=(await g('/rpc/Script.GetCode?id='+id+'&offset=0&len=80').then(r=>hdrLine(r.data),()=>undefined))}
 return{L:L,H:H}}

@@ -336,3 +336,10 @@ t("pro_no_button_hardening", function () {
 t("pro_model_accepted", function () {
   eq("build", modelOf({model: "SPSW-201PE15UL"}).build, "pro1pm");
 });
+t("cur_of", function () {
+  eq("number", curOf({output: true, current: 1.5}), 1.5);
+  eq("off, no reading (Pro after a power-up)", curOf({output: false}), 0);
+  eq("on, no reading", curOf({output: true}), null);
+  eq("pm1, no output field", curOf({current: 0.2}), 0.2);
+  eq("null", curOf(null), null);
+});

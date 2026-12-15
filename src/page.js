@@ -78,7 +78,8 @@ HTTPServer.registerEndpoint("data", function (req, res) {
     let m = q(req, "m");
     if (!validMonth(m)) m = st.dk ? st.dk.slice(0, 6) : "";
     //@if relay
-    let out = {w: sw.apower, a: sw.current, v: sw.voltage, on: sw.output, e: sw.aenergy.total,
+    // the Pro 1PM leaves apower/current/voltage out after a power-up with the relay off
+    let out = {w: sw.apower || 0, a: sw.current || 0, v: sw.voltage || 0, on: sw.output, e: sw.aenergy.total,
       unix: sys.unixtime || 0, off: sys.utc_offset || 0, up: sys.uptime, st: st, k: m, m: "", er: sw.errors || []};
     //@else
     let out = {w: sw.apower, a: sw.current, v: sw.voltage, e: sw.aenergy.total,
