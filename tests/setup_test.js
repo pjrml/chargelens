@@ -425,6 +425,15 @@ t("pro_plan_inmode", function () {
   let a = st({in_mode: "follow"}), b = st({in_mode: "flip"}), pl = writePlan(a, b);
   eq("one step", pl, [{rpc: "Switch.SetConfig", params: {id: 0, config: {in_mode: "flip"}}, label: "Button"}]);
 });
+t("pro_unknown_inmode", function () {
+  let v = validateForm(form({in_mode: "weird", in_cur: "weird"}), PRO), a = {cfg: v.cfg, mail: v.mail, native: v.native};
+  eq("current kept valid", v.errors.in_mode, undefined);
+  eq("no write when unchanged", writePlan(a, a), []);
+  eq("other unknown refused", validateForm(form({in_mode: "weird2", in_cur: "weird"}), PRO).errors.in_mode, "Pick one");
+  eq("unknown without in_cur refused", validateForm(form({in_mode: "weird"}), PRO).errors.in_mode, "Pick one");
+  let b = validateForm(form({in_mode: "follow", in_cur: "weird"}), PRO);
+  eq("pick writes", writePlan(a, {cfg: b.cfg, mail: b.mail, native: b.native}), [{rpc: "Switch.SetConfig", params: {id: 0, config: {in_mode: "follow"}}, label: "Button"}]);
+});
 t("pro_save_nochange", function () {
   eq("no steps", writePlan(st({in_mode: "follow"}), st({in_mode: "follow"})), []);
 });

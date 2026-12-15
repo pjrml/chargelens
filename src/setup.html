@@ -72,8 +72,11 @@ const cl=cut&&cut.current_limit;
 if(!e.y&&typeof cl==='number'&&raw.y>=cl)e.y='Below the relay current cut-off ('+cl+' A): lower it, or raise the cut-off in the plug settings';
 //@end
 const tz=String(f.tz||'').trim();if(!tz)e.tz='Enter a time zone, e.g. Europe/Berlin';
-//@if relay
+//@if btnui
 if(!inOk(f.in_mode))e.in_mode='Pick one';
+//@end
+//@if btnsw
+if(!inOk(f.in_mode)&&f.in_mode!==f.in_cur)e.in_mode='Pick one';
 //@end
 const name=String(f.name||'').trim();if(name.length>64)e.name='At most 64 characters';
 if(f.ap&&f.ap.on&&String(f.ap.pass||'').length<8)e.ap_pass='At least 8 characters';
@@ -189,9 +192,13 @@ KEEP={lo:c.lo,lb:c.lb};
 //@end
 $('app').innerHTML=
 '<div class="c"><div class="lab">Thresholds</div><div class="bar" id="bar"></div><div class="mu" id="leg"></div>'+
-//@if relay
+//@if led&relay
 fl('r','Residual current (A)','At or below this the socket counts as idle.',c.r)+fl('g','Minimum charging current (A)','A charging session starts above this.',c.g)+fl('y','Maximum normal current (A)','Above this the ring turns yellow. Proposed: 90% of the relay current cut-off'+(CUT.current_limit>0?' ('+CUT.current_limit+' A &rarr; '+yProposal(CUT)+' A, from this plug\'s value)':'')+'. Set it from your charger: a little above the current it draws, and below the cut-off.',c.y)+
-//@else
+//@end
+//@if !led&relay
+fl('r','Residual current (A)','At or below this the socket counts as idle.',c.r)+fl('g','Minimum charging current (A)','A charging session starts above this.',c.g)+fl('y','Maximum normal current (A)','Above this the band turns yellow on the daily page. Proposed: 90% of the relay current cut-off'+(CUT.current_limit>0?' ('+CUT.current_limit+' A &rarr; '+yProposal(CUT)+' A, from this plug\'s value)':'')+'. Set it from your charger: a little above the current it draws, and below the cut-off.',c.y)+
+//@end
+//@if !relay
 fl('r','Residual current (A)','At or below this the socket counts as idle.',c.r)+fl('g','Minimum charging current (A)','A charging session starts above this.',c.g)+fl('y','Maximum normal current (A)','Above this the ring turns yellow. Set it from your charger: a little above the current it draws.',c.y)+
 //@end
 '<details><summary>Advanced</summary>'+fl('h','Hysteresis (A)','',c.h)+fl('hr','Residual hysteresis (A)','',c.hr)+fl('hs','Band hold time (s)','',c.hs)+fl('sg','Session gap (s)','A session ends after this long without charging current.',c.sg)+'</details></div>'+
@@ -208,7 +215,7 @@ fl('r','Residual current (A)','At or below this the socket counts as idle.',c.r)
 '<div class="c"><div class="lab">Button</div>'+sl('in_mode','The button',[['detached','does nothing'],['momentary','toggles the relay']],n.in_mode)+'</div>'+
 //@end
 //@if btnsw
-'<div class="c"><div class="lab">Button</div>'+sl('in_mode','The input',INMODES,n.in_mode)+'</div>'+
+'<div class="c"><div class="lab">Button</div>'+sl('in_mode','The input',inOk(n.in_mode)?INMODES:[[esc(n.in_mode),'current: '+esc(n.in_mode)]].concat(INMODES),n.in_mode)+'</div>'+
 //@end
 '<div class="c"><div class="lab">Price</div>'+fl('p','Price per kWh (0 = not set)','',c.p)+tx('cu','Currency label (1 to 4 characters)',c.cu)+sl('ds','Decimal separator',[['.','Dot (1.50)'],[',','Comma (1,50)']],c.ds)+sl('df','Date format',[['YMD','2026-11-20'],['DMY','20/11/2026'],['MDY','11/20/2026']],c.df)+'</div>'+
 '<div class="c"><div class="lab">Time</div>'+tx('tz','Time zone (e.g. Europe/Berlin)',n.tz)+'<button id="tzp" class="sm">Use this phone\'s time zone</button><div class="mu" id="clk" style="margin-top:10px"></div><button id="ts" class="sm">Set clock from this phone</button></div>'+
@@ -237,7 +244,7 @@ f.cu=v('cu').trim();f.ds=v('ds');f.df=v('df');f.lo=$('f_lo').checked?1:0;f.in_mo
 f.cu=v('cu').trim();f.ds=v('ds');f.df=v('df');f.lo=$('f_lo').checked?1:0;f.tz=v('tz');f.name=v('name');
 //@end
 //@if !led&relay
-f.cu=v('cu').trim();f.ds=v('ds');f.df=v('df');f.lo=KEEP.lo;f.in_mode=v('in_mode');f.tz=v('tz');f.name=v('name');
+f.cu=v('cu').trim();f.ds=v('ds');f.df=v('df');f.lo=KEEP.lo;f.in_mode=v('in_mode');f.in_cur=OLD?OLD.native.in_mode:undefined;f.tz=v('tz');f.name=v('name');
 //@end
 f.mail={to:v('to').trim(),cc:v('cc').trim(),bcc:v('bcc').trim(),subject:v('subject'),body:v('body').replace(/\r\n?/g,'\n'),lang:v('lang').trim()};return f}
 //@if relay
