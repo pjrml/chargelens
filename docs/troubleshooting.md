@@ -29,7 +29,7 @@ from GitHub).
 private build was found. Nothing was changed. Back it up and delete those scripts yourself, or use the
 [manual path](install-manual.md).
 
-**"The plug is charging or a session is open."** Updates restart the meter, so they wait until the car is
+**"The device is charging or a session is open."** Updates restart the meter, so they wait until the car is
 unplugged and no session is open.
 
 **The install stops half-way.** The page says what was written. The energy log is not touched. If it says the

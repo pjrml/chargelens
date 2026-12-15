@@ -128,7 +128,7 @@ function validateForm(f,model,cut){
 const e={},raw={};CFG_ORD.forEach(k=>{raw[k]=f[k]});
 cfgBad(raw).forEach(k=>{e[k]=RNG(k)});
 const cl=cut&&cut.current_limit;
-if(!e.y&&typeof cl==='number'&&raw.y>=cl)e.y='Below the relay current cut-off ('+cl+' A): lower it, or raise the cut-off in the plug settings';
+if(!e.y&&typeof cl==='number'&&raw.y>=cl)e.y='Below the relay current cut-off ('+cl+' A): lower it, or raise the cut-off in the device settings';
 const tz=String(f.tz||'').trim();if(!tz)e.tz='Enter a time zone, e.g. Europe/Berlin';
 if(!inOk(f.in_mode)&&f.in_mode!==f.in_cur)e.in_mode='Pick one';
 const name=String(f.name||'').trim();if(name.length>64)e.name='At most 64 characters';
@@ -158,7 +158,7 @@ function importCheck(doc,model,c){const er=[],ch=[];let next=null;
 if(!doc||typeof doc!=='object'||Array.isArray(doc))return{ok:false,errors:['Not a ChargeLens configuration file'],changes:ch,next:null};
 if(doc.app!=='chargelens')er.push('Not a ChargeLens configuration file');
 if(doc.fv!==1)er.push('Unsupported file version ('+doc.fv+')');
-const dm=MODELS[doc.model];if(dm&&(dm.maxA!==model.maxA||dm.maxW!==model.maxW))er.push('The file is from a different plug family ('+doc.model+')');
+const dm=MODELS[doc.model];if(dm&&(dm.maxA!==model.maxA||dm.maxW!==model.maxW))er.push('The file is from a different device family ('+doc.model+')');
 const cf=doc.cfg,nt=doc.native;
 if(!cf||typeof cf!=='object'||Array.isArray(cf))er.push('Settings (cfg) missing');
 if(!nt||typeof nt!=='object')er.push('Device settings (native) missing');
@@ -200,11 +200,11 @@ function draw(c,n,mt){
 KEEP={lo:c.lo,lb:c.lb};
 $('app').innerHTML=
 '<div class="c"><div class="lab">Thresholds</div><div class="bar" id="bar"></div><div class="mu" id="leg"></div>'+
-fl('r','Residual current (A)','At or below this the socket counts as idle.',c.r)+fl('g','Minimum charging current (A)','A charging session starts above this.',c.g)+fl('y','Maximum normal current (A)','Above this the band turns yellow on the daily page. Proposed: 90% of the relay current cut-off'+(CUT.current_limit>0?' ('+CUT.current_limit+' A &rarr; '+yProposal(CUT)+' A, from this plug\'s value)':'')+'. Set it from your charger: a little above the current it draws, and below the cut-off.',c.y)+
+fl('r','Residual current (A)','At or below this the socket counts as idle.',c.r)+fl('g','Minimum charging current (A)','A charging session starts above this.',c.g)+fl('y','Maximum normal current (A)','Above this the band turns yellow on the daily page. Proposed: 90% of the relay current cut-off'+(CUT.current_limit>0?' ('+CUT.current_limit+' A &rarr; '+yProposal(CUT)+' A, from this device\'s value)':'')+'. Set it from your charger: a little above the current it draws, and below the cut-off.',c.y)+
 '<details><summary>Advanced</summary>'+fl('h','Hysteresis (A)','',c.h)+fl('hr','Residual hysteresis (A)','',c.hr)+fl('hs','Band hold time (s)','',c.hs)+fl('sg','Session gap (s)','A session ends after this long without charging current.',c.sg)+'</details></div>'+
 '<div class="c"><div class="lab">Relay protection</div>'+[['current_limit','Current','A'],['power_limit','Power','W'],['voltage_limit','Voltage','V']].map(x=>'<div style="margin-top:4px">'+x[1]+' cut-off: <b>'+(CUT[x[0]]===null?'unknown':CUT[x[0]]+' '+x[2])+'</b></div>').join('')+
-'<div class="mu" style="color:var(--warn);margin:16px 0 6px">&#9888; Limit your charger below these values. Above them the plug\'s relay switches the power off by itself, and it stays off until you switch it on again.</div><div class="mu">These are the plug\'s own settings; ChargeLens does not change them.</div>'+
-'<div class="f"><a href="'+cutLink(location.host)+'" target="_blank" rel="noopener">Open the plug settings</a><div class="mu">Opens the Shelly web UI in a new tab: Output protections.</div></div></div>'+
+'<div class="mu" style="color:var(--warn);margin:16px 0 6px">&#9888; Limit your charger below these values. Above them the device\'s relay switches the power off by itself, and it stays off until you switch it on again.</div><div class="mu">These are the device\'s own settings; ChargeLens does not change them.</div>'+
+'<div class="f"><a href="'+cutLink(location.host)+'" target="_blank" rel="noopener">Open the device settings</a><div class="mu">Opens the Shelly web UI in a new tab: Output protections.</div></div></div>'+
 '<div class="c"><div class="lab">Device</div>'+tx('name','Device name (optional, up to 64 characters)',n.name)+'</div>'+
 '<div class="c"><div class="lab">Button</div>'+sl('in_mode','The input',inOk(n.in_mode)?INMODES:[[esc(n.in_mode),'current: '+esc(n.in_mode)]].concat(INMODES),inOk(n.in_mode)?n.in_mode:esc(n.in_mode))+'</div>'+
 '<div class="c"><div class="lab">Price</div>'+fl('p','Price per kWh (0 = not set)','',c.p)+tx('cu','Currency label (1 to 4 characters)',c.cu)+sl('ds','Decimal separator',[['.','Dot (1.50)'],[',','Comma (1,50)']],c.ds)+sl('df','Date format',[['YMD','2026-11-20'],['DMY','20/11/2026'],['MDY','11/20/2026']],c.df)+'</div>'+
@@ -235,11 +235,11 @@ const ex=await Promise.all(['WiFi','Cloud','BLE','MQTT'].map(x=>g('/rpc/'+x+'.Ge
 const ap=(ex[0]||{}).ap;n.ap=ap?{ssid:ap.ssid,enable:!!ap.enable}:null;n.cloud=ex[1]?!!ex[1].enable:null;n.ble=bleState(ex[2]);n.mqtt=ex[3]?!!ex[3].enable:null;n.dbg=dbgOn(sy);
 OLD={cfg:storedCfg(c),mail:mailText(m),native:n,cut:CUT,name:n.name};DI=di;
 $('dev').textContent=(n.name?n.name+' - ':'')+di.model+' (gen '+di.gen+')';
-draw(PROP?Object.assign({},c,{y:yProposal(CUT)}):c,n,m);if(PROP)$('w_y').textContent='\u26a0 Proposal, not saved yet: the plug uses '+cfgDef('y')+' A until you save.';more();clock();lims();$('save').disabled=false}
+draw(PROP?Object.assign({},c,{y:yProposal(CUT)}):c,n,m);if(PROP)$('w_y').textContent='\u26a0 Proposal, not saved yet: the device uses '+cfgDef('y')+' A until you save.';more();clock();lims();$('save').disabled=false}
 const ck=(k,l,on)=>'<div class="f"><label><input type="checkbox" id="'+k+'"'+(on?' checked':'')+'>'+l+'</label></div>';
-function more(){const n=OLD.native,ap=n.ap||{},hs=[['cloud','Cloud',"Cloud off: no Shelly app access from outside the plug's networks."],['ble','Bluetooth',''],['mqtt','MQTT',''],['dbg','websocket debug logs','Only needed to see script output in the console of the Shelly web UI.']];
+function more(){const n=OLD.native,ap=n.ap||{},hs=[['cloud','Cloud',"Cloud off: no Shelly app access from outside the device's networks."],['ble','Bluetooth',''],['mqtt','MQTT',''],['dbg','websocket debug logs','Only needed to see script output in the console of the Shelly web UI.']];
 $('more').innerHTML=
-'<div class="c"><div class="lab">Wi-Fi access point</div><div class="mu">The plug\'s own network, for use without a router. WPA2 only; connecting the plug to your Wi-Fi is not affected.</div>'+
+'<div class="c"><div class="lab">Wi-Fi access point</div><div class="mu">The device\'s own network, for use without a router. WPA2 only; connecting the device to your Wi-Fi is not affected.</div>'+
 tx('ap_ssid','Network name (SSID)',ap.ssid||apSsid(DI.mac))+
 '<div class="f"><label for="ap_pass">Password (at least 8 characters)</label><input id="ap_pass" type="password" autocomplete="new-password"><div class="er" id="e_ap_pass"></div></div>'+
 ck('ap_on','Access point on',ap.enable)+'<button id="apx">Apply access point</button><div id="ap_res"></div></div>'+
@@ -281,7 +281,7 @@ if(id==='hf'){const P=hardenPlan({cloud:OLD.native.cloud,ble:OLD.native.ble,mqtt
 if(id==='ex')exportNow();
 if(id==='im')$('imf').click();
 if(id==='ia'&&IMP){$('ia').disabled=true;await runPlan(writePlan(OLD,IMP),'im_res','Imported. Live within about a minute.');IMP=null;$('im_go').innerHTML='';try{await load()}catch(x){}}
-if(id==='up'){$('up_res').textContent='';try{const L=await g('/rpc/Script.List'),s=L.scripts.find(x=>x.name==='Installer');if(!s){$('up_res').textContent='The installer is not on this plug yet. See the documentation for how to update.';return}
+if(id==='up'){$('up_res').textContent='';try{const L=await g('/rpc/Script.List'),s=L.scripts.find(x=>x.name==='Installer');if(!s){$('up_res').textContent='The installer is not on this device yet. See the documentation for how to update.';return}
 const ss=await rpc('KVS.Get',{key:'cc:ss'}).then(r=>ssState(0,r.value),e=>ssState(e.code||-1,'')),sw=await g('/rpc/Switch.GetStatus?id=0'),cr=await g('/rpc/KVS.Get?key=cc:cfg').then(r=>r.value).catch(()=>null);
 if(!idleOk(null,ss,sw.current,cfgParse(cr))){$('up_res').textContent='An open charging session or current above the residual threshold: update after charging.';return}
 for(const n of['Led','Page']){const o=L.scripts.find(x=>x.name===n);if(o)await rpc('Script.Stop',{id:o.id}).catch(x=>{})}
@@ -300,5 +300,5 @@ const r=await rpc(p.rpc,p.params);h+='<div class="ok">&#10003; '+esc(p.label)+(r
 if(bad)$(o).innerHTML=h+'<div class="mu">Some changes failed.</div>';
 else{$(o).innerHTML='<div class="ok" id="'+o+'_ok"><b>&#10003; '+okMsg+'</b></div>';setTimeout(()=>{const e=$(o+'_ok');if(e)e.remove()},5000)}
 return bad}
-load().catch(e=>{$('dev').textContent='Could not read the plug ('+e+'). Reload the page.'});
+load().catch(e=>{$('dev').textContent='Could not read the device ('+e+'). Reload the page.'});
 </script></body></html>

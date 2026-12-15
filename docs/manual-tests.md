@@ -33,7 +33,7 @@ phone, from Step 1.
 - [ ] **1.5 Address.** The address in the console opens the install page (no 404) and the page shows the version
       that was imported (the version in `main/dist/release.json`, e.g. `1.0.0-rc.1`).
 - [ ] **1.6 Checks.** Tested model, firmware up to date, charger confirmation; the Charger card shows the values
-      read from the plug ("The plug cuts the power above ... A / ... W / ... V"); **Install** stays disabled
+      read from the plug ("The device cuts the power above ... A / ... W / ... V"); **Install** stays disabled
       until the box "My charger is limited below these values" is ticked.
 - [ ] **1.7 Hardening.** Cloud, Bluetooth, MQTT, button and *Turn the websocket debug logs off* are ticked by
       default (only the ones that are on are listed); *Forget the home Wi-Fi at the end (recommended)* is **not**

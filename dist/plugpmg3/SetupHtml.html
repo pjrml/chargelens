@@ -112,7 +112,7 @@ return u8len(s) > 253 ? null : s;
 const MODELS={"SNPL-00112EU":{gen:2,maxA:12,maxW:2500,build:"plugs",relay:1,btn:"ui"},"EF3PL-00112EU":{gen:3,maxA:12,maxW:2500,build:"plugs",relay:1,btn:"ui"},"S3PL-30116EU":{gen:3,maxA:16,maxW:3680,build:"plugpmg3",relay:0,btn:0},"SPSW-201PE15UL":{gen:2,maxA:15,maxW:3450,build:"pro1pm",relay:1,btn:"sw"}};
 const idleOk=(st,ss,current,cfg)=>(ss===null||ss===undefined)&&typeof current==='number'&&current<=cfg.r;
 function ssState(code,value){if(code)return code===-105?null:'?';try{return JSON.parse(value)}catch(e){return '?'}}
-const NOCUT='This plug has no relay: it cannot cut the load, and ChargeLens cannot either. Overload protection is only the circuit breaker. Keep your charger below the plug rating (16 A) and the circuit rating.';
+const NOCUT='This device has no relay: it cannot cut the load, and ChargeLens cannot either. Overload protection is only the circuit breaker. Keep your charger below the device rating (16 A) and the circuit rating.';
 const BSU=String.fromCharCode(92)+'u';
 function asciiEsc(s){let o='',i,c;for(i=0;i<s.length;i++){c=s.charCodeAt(i);o+=c>126?BSU+('0000'+c.toString(16)).slice(-4):s.charAt(i)}return o}
 const asciiJson=o=>asciiEsc(JSON.stringify(o));
@@ -150,7 +150,7 @@ function importCheck(doc,model,c){const er=[],ch=[];let next=null;
 if(!doc||typeof doc!=='object'||Array.isArray(doc))return{ok:false,errors:['Not a ChargeLens configuration file'],changes:ch,next:null};
 if(doc.app!=='chargelens')er.push('Not a ChargeLens configuration file');
 if(doc.fv!==1)er.push('Unsupported file version ('+doc.fv+')');
-const dm=MODELS[doc.model];if(dm&&(dm.maxA!==model.maxA||dm.maxW!==model.maxW))er.push('The file is from a different plug family ('+doc.model+')');
+const dm=MODELS[doc.model];if(dm&&(dm.maxA!==model.maxA||dm.maxW!==model.maxW))er.push('The file is from a different device family ('+doc.model+')');
 const cf=doc.cfg,nt=doc.native;
 if(!cf||typeof cf!=='object'||Array.isArray(cf))er.push('Settings (cfg) missing');
 if(!nt||typeof nt!=='object')er.push('Device settings (native) missing');
@@ -224,9 +224,9 @@ OLD={cfg:storedCfg(c),mail:mailText(m),native:n,cut:CUT,name:n.name};DI=di;
 $('dev').textContent=(n.name?n.name+' - ':'')+di.model+' (gen '+di.gen+')';
 draw(c,n,m);more();clock();lims();$('save').disabled=false}
 const ck=(k,l,on)=>'<div class="f"><label><input type="checkbox" id="'+k+'"'+(on?' checked':'')+'>'+l+'</label></div>';
-function more(){const n=OLD.native,ap=n.ap||{},hs=[['cloud','Cloud',"Cloud off: no Shelly app access from outside the plug's networks."],['ble','Bluetooth',''],['mqtt','MQTT',''],['dbg','websocket debug logs','Only needed to see script output in the console of the Shelly web UI.']];
+function more(){const n=OLD.native,ap=n.ap||{},hs=[['cloud','Cloud',"Cloud off: no Shelly app access from outside the device's networks."],['ble','Bluetooth',''],['mqtt','MQTT',''],['dbg','websocket debug logs','Only needed to see script output in the console of the Shelly web UI.']];
 $('more').innerHTML=
-'<div class="c"><div class="lab">Wi-Fi access point</div><div class="mu">The plug\'s own network, for use without a router. WPA2 only; connecting the plug to your Wi-Fi is not affected.</div>'+
+'<div class="c"><div class="lab">Wi-Fi access point</div><div class="mu">The device\'s own network, for use without a router. WPA2 only; connecting the device to your Wi-Fi is not affected.</div>'+
 tx('ap_ssid','Network name (SSID)',ap.ssid||apSsid(DI.mac))+
 '<div class="f"><label for="ap_pass">Password (at least 8 characters)</label><input id="ap_pass" type="password" autocomplete="new-password"><div class="er" id="e_ap_pass"></div></div>'+
 ck('ap_on','Access point on',ap.enable)+'<button id="apx">Apply access point</button><div id="ap_res"></div></div>'+
@@ -234,7 +234,7 @@ ck('ap_on','Access point on',ap.enable)+'<button id="apx">Apply access point</bu
 '<div class="mu" style="margin-top:8px">Fix applies the ticked items.</div><button id="hf">Fix</button><div id="hr_res"></div></div>'+
 '<div class="c"><div class="lab">Backup</div><div class="mu">Settings, mail template and device options. No passwords and no energy data.</div>'+
 '<button id="ex">Export configuration</button><button id="im">Import configuration</button><input type="file" id="imf" accept=".json,application/json" style="display:none"><div id="im_res"></div><div id="im_go"></div></div>'+
-'<div class="c"><div class="lab">About</div><div class="mu" id="ab">&hellip;</div><div style="margin-top:8px"><a href="https://github.com/pjrml/chargelens#readme" target="_blank" rel="noopener">Documentation</a></div><button id="up">Check for updates</button><div class="mu">Pauses this page and the LED while the installer runs (the plug runs at most 3 scripts). The meter keeps counting.</div><div id="up_res" class="mu"></div></div>';
+'<div class="c"><div class="lab">About</div><div class="mu" id="ab">&hellip;</div><div style="margin-top:8px"><a href="https://github.com/pjrml/chargelens#readme" target="_blank" rel="noopener">Documentation</a></div><button id="up">Check for updates</button><div class="mu">Pauses this page and the LED while the installer runs (the device runs at most 3 scripts). The meter keeps counting.</div><div id="up_res" class="mu"></div></div>';
 about()}
 let VER='dev';
 async function about(){let k='?',r='?';VER='dev';
@@ -268,7 +268,7 @@ if(id==='hf'){const P=hardenPlan({cloud:OLD.native.cloud,ble:OLD.native.ble,mqtt
 if(id==='ex')exportNow();
 if(id==='im')$('imf').click();
 if(id==='ia'&&IMP){$('ia').disabled=true;await runPlan(writePlan(OLD,IMP),'im_res','Imported. Live within about a minute.');IMP=null;$('im_go').innerHTML='';try{await load()}catch(x){}}
-if(id==='up'){$('up_res').textContent='';try{const L=await g('/rpc/Script.List'),s=L.scripts.find(x=>x.name==='Installer');if(!s){$('up_res').textContent='The installer is not on this plug yet. See the documentation for how to update.';return}
+if(id==='up'){$('up_res').textContent='';try{const L=await g('/rpc/Script.List'),s=L.scripts.find(x=>x.name==='Installer');if(!s){$('up_res').textContent='The installer is not on this device yet. See the documentation for how to update.';return}
 const ss=await rpc('KVS.Get',{key:'cc:ss'}).then(r=>ssState(0,r.value),e=>ssState(e.code||-1,'')),sw=await g('/rpc/PM1.GetStatus?id=0'),cr=await g('/rpc/KVS.Get?key=cc:cfg').then(r=>r.value).catch(()=>null);
 if(!idleOk(null,ss,sw.current,cfgParse(cr))){$('up_res').textContent='An open charging session or current above the residual threshold: update after charging.';return}
 for(const n of['Led','Page']){const o=L.scripts.find(x=>x.name===n);if(o)await rpc('Script.Stop',{id:o.id}).catch(x=>{})}
@@ -287,5 +287,5 @@ const r=await rpc(p.rpc,p.params);h+='<div class="ok">&#10003; '+esc(p.label)+(r
 if(bad)$(o).innerHTML=h+'<div class="mu">Some changes failed.</div>';
 else{$(o).innerHTML='<div class="ok" id="'+o+'_ok"><b>&#10003; '+okMsg+'</b></div>';setTimeout(()=>{const e=$(o+'_ok');if(e)e.remove()},5000)}
 return bad}
-load().catch(e=>{$('dev').textContent='Could not read the plug ('+e+'). Reload the page.'});
+load().catch(e=>{$('dev').textContent='Could not read the device ('+e+'). Reload the page.'});
 </script></body></html>

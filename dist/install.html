@@ -107,8 +107,8 @@ s += "}";
 return u8len(s) > 253 ? null : s;
 }
 const MODELS={"SNPL-00112EU":{gen:2,maxA:12,maxW:2500,build:"plugs",relay:1,btn:"ui"},"EF3PL-00112EU":{gen:3,maxA:12,maxW:2500,build:"plugs",relay:1,btn:"ui"},"S3PL-30116EU":{gen:3,maxA:16,maxW:3680,build:"plugpmg3",relay:0,btn:0},"SPSW-201PE15UL":{gen:2,maxA:15,maxW:3450,build:"pro1pm",relay:1,btn:"sw"}};
-const RISK='ChargeLens is provided &quot;as is&quot;, without warranty of any kind, and the author accepts no responsibility or liability for any damage, injury, fire, loss of data, wrong readings or wrong bills. Charging a car draws high current for hours: check the ratings of the plug, the charger and the socket. You alone are responsible.';
-const NOCUT='This plug has no relay: it cannot cut the load, and ChargeLens cannot either. Overload protection is only the circuit breaker. Keep your charger below the plug rating (16 A) and the circuit rating.';
+const RISK='ChargeLens is provided &quot;as is&quot;, without warranty of any kind, and the author accepts no responsibility or liability for any damage, injury, fire, loss of data, wrong readings or wrong bills. Charging a car draws high current for hours: check the ratings of the device, the charger and the socket. You alone are responsible.';
+const NOCUT='This device has no relay: it cannot cut the load, and ChargeLens cannot either. Overload protection is only the circuit breaker. Keep your charger below the device rating (16 A) and the circuit rating.';
 const cutText=sw=>{if(!sw||typeof sw!=='object')return null;const n=k=>typeof sw[k]==='number'?sw[k]:'?';return n('current_limit')+' A / '+n('power_limit')+' W / '+n('voltage_limit')+' V'};
 const DEF_CFG=cfgJson(cfgParse(null));
 const SLOTS=10,OWN=['Installer','InstallHtml'],HDR=/^(\/\/|<!--) ChargeLens /;
@@ -129,7 +129,7 @@ const ex=names.filter(have);
 if(ex.some(n=>n!=='MailTpl'&&headers[n]!==''&&!HDR.test(headers[n]||''))){P.mode='legacy';P.reason='Scripts with the ChargeLens names exist but were not installed by this installer (an older private build?). Nothing was changed. See the documentation for how to migrate.';return P}
 P.create=names.filter(n=>!have(n));
 const over=scripts.length+P.create.length-SLOTS;
-if(over>0){P.mode='blocked';P.create=[];P.reason='The plug stores at most '+SLOTS+' scripts and ChargeLens needs room for '+over+' more. Delete scripts you do not need in the plug web UI (Scripts), then try again.';return P}
+if(over>0){P.mode='blocked';P.create=[];P.reason='The device stores at most '+SLOTS+' scripts and ChargeLens needs room for '+over+' more. Delete scripts you do not need in the device web UI (Scripts), then try again.';return P}
 if(ex.length)P.mode='update';
 P.write=names.filter(n=>n!=='MailTpl'||!have(n));
 if(P.mode==='update')['Led','Page','Meter'].forEach(n=>{if(scripts.some(s=>s.name===n&&s.running))P.stop.push(n)});
@@ -199,50 +199,50 @@ const sw=ui&&ui.controls&&ui.controls['switch:0'];
 return{cloud:x[0]?!!x[0].enable:null,mqtt:x[1]?!!x[1].enable:null,ble:bleState(x[2]),in_mode:sw?sw.in_mode:null,dbg:dbgOn(x[3])}}
 const ck=(k,l,on,x)=>'<div class="f"><label><input type="checkbox" id="'+k+'"'+(on?' checked':'')+'>'+l+'</label>'+(x?'<div class="mu">'+x+'</div>':'')+'</div>';
 async function init(){
-if(!CL.base){$('dev').innerHTML='<span class="er">Open this page through the ChargeLens Installer script on the plug (see the documentation).</span>';return}
+if(!CL.base){$('dev').innerHTML='<span class="er">Open this page through the ChargeLens Installer script on the device (see the documentation).</span>';return}
 let h='';
 try{
 DI=await g('/rpc/Shelly.GetDeviceInfo');MODEL=modelOf(DI);CUT=MODEL&&MODEL.relay?await g('/rpc/Switch.GetConfig?id=0').catch(()=>null):null;
 $('dev').textContent=(DI.model||'?')+', firmware '+(DI.fw_id||DI.ver||'?');
-h+=MODEL?row(true,'Tested model: '+esc(DI.model)):row(false,'This plug ('+esc(DI.model||'unknown')+') is not one of the models ChargeLens v1 was tested on (Shelly Plus Plug S, Plug S Gen3, Plug PM Gen3 and Pro 1PM only).');
+h+=MODEL?row(true,'Tested model: '+esc(DI.model)):row(false,'This device ('+esc(DI.model||'unknown')+') is not one of the models ChargeLens v1 was tested on (Shelly Plus Plug S, Plug S Gen3, Plug PM Gen3 and Pro 1PM only).');
 if(!MODEL){halt(h);return}
 $('app').innerHTML='<div class="c">'+h+row(null,'Checking the firmware (a few seconds)&hellip;')+'</div>';
 const cu=await g('/rpc/Shelly.CheckForUpdate').catch(()=>null);
-if(!fwUpToDate(cu)){h+=row(false,'The firmware is not up to date'+(cu&&cu.stable?' (version '+esc(cu.stable.version)+' is offered)':' (the update check failed; is the plug online?)')+'.')+
-'<div class="mu">Update it first (Shelly app or the plug web UI, Settings, Firmware). Updates come in steps: update, wait for the restart (a few minutes), check again, and repeat until no update is offered. Then open this page again.</div>';halt(h);return}
+if(!fwUpToDate(cu)){h+=row(false,'The firmware is not up to date'+(cu&&cu.stable?' (version '+esc(cu.stable.version)+' is offered)':' (the update check failed; is the device online?)')+'.')+
+'<div class="mu">Update it first (Shelly app or the device web UI, Settings, Firmware). Updates come in steps: update, wait for the restart (a few minutes), check again, and repeat until no update is offered. Then open this page again.</div>';halt(h);return}
 h+=row(true,'Firmware is up to date.');
 REL=relFor(JSON.parse(await ftxt(BASE+'dist/release.json')),MODEL.build);
-if(!REL){halt(h+row(false,'This release has no build for this plug ('+esc(DI.model)+'). Use a newer version.'));return}
+if(!REL){halt(h+row(false,'This release has no build for this device ('+esc(DI.model)+'). Use a newer version.'));return}
 if(isDefaultBase(BASE,CL.repo,CL.tag)){try{LAT=JSON.parse(await ftxt('https://raw.githubusercontent.com/'+CL.repo+'/main/dist/latest.json'))}catch(e){LAT=null}}
 else h+=row(null,'<b>Test source:</b> ChargeLens will be installed from '+esc(BASE)+', not from the official ChargeLens release. That is expected only if you are testing ChargeLens yourself; otherwise close this page.');
 const o=await gather();PLAN=planInstall(o.L,o.H,REL);HM=o.H.Meter;
 if(LAT&&semverGt(LAT.version,REL.version)&&tagOk(LAT.tag)){h+=row(null,'A newer version is available: '+esc(LAT.version)+' (you have '+esc(REL.version)+'). '+(safeLink(LAT.changelog)?'<a href="'+esc(LAT.changelog)+'" target="_blank" rel="noopener">What changed</a>':'')+'<button id="newer">Use version '+esc(LAT.version)+'</button>')}
-}catch(e){halt(h+row(false,'Could not check the plug: '+esc(e.message))+'<div class="mu">Reload the page to try again.</div>');return}
+}catch(e){halt(h+row(false,'Could not check the device: '+esc(e.message))+'<div class="mu">Reload the page to try again.</div>');return}
 if(PLAN.mode==='legacy'||PLAN.mode==='blocked'){halt(h+row(false,esc(PLAN.reason)));return}
 const upd=PLAN.mode==='update';
-if(upd&&downgradeBlocked(hdrVer(HM),REL.version)){halt(h+row(false,'The plug has ChargeLens '+esc(hdrVer(HM))+', which is newer than the version of this installer ('+esc(REL.version)+'). Going back to an older version is not supported. Nothing was changed.'));return}
-if(upd){try{if(!await idle()){halt(h+row(false,'The plug is charging or a session is open. Updating restarts the meter, so try again when the car is unplugged.')+'<button id="again">Check again</button>');return}}catch(e){halt(h+row(false,'Could not read the plug state: '+esc(e.message)));return}h+=row(true,'No charging in progress.')}
+if(upd&&downgradeBlocked(hdrVer(HM),REL.version)){halt(h+row(false,'The device has ChargeLens '+esc(hdrVer(HM))+', which is newer than the version of this installer ('+esc(REL.version)+'). Going back to an older version is not supported. Nothing was changed.'));return}
+if(upd){try{if(!await idle()){halt(h+row(false,'The device is charging or a session is open. Updating restarts the meter, so try again when the car is unplugged.')+'<button id="again">Check again</button>');return}}catch(e){halt(h+row(false,'Could not read the device state: '+esc(e.message)));return}h+=row(true,'No charging in progress.')}
 CUR=await curState();TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}})();
 const PL=planLine(PLAN.mode,hdrVer(HM)===null?null:esc(hdrVer(HM)),esc(REL.version),PLAN.write.map(esc).join(', '));h+=row(PL.ok,PL.t);
 if(upd)h+='<div class="mu">Your settings, mail template and energy log are kept.</div>';
 let f='<div class="c">'+h+'</div>';
 f+='<div class="c"><div class="lab">Use at your own risk</div><div class="mu" style="color:var(--warn)">&#9888; '+RISK+'</div></div>';
-f+=!MODEL.relay?'<div class="c"><div class="lab">No cut-off</div><div class="mu" style="color:var(--warn)">&#9888; '+NOCUT+'</div>'+ck('c_ok','I understand: this plug cannot switch the power off.',false)+'</div>':'<div class="c"><div class="lab">Charger</div>'+'<div class="mu">'+(cutText(CUT)?'The plug cuts the power above '+cutText(CUT)+' (its relay protection, set in the Shelly web UI).':"The plug's relay protection could not be read: check it in the Shelly web UI (Output protections).")+'</div>'+ck('c_ok','My charger is limited below these values.',false)+'</div>';
+f+=!MODEL.relay?'<div class="c"><div class="lab">No cut-off</div><div class="mu" style="color:var(--warn)">&#9888; '+NOCUT+'</div>'+ck('c_ok','I understand: this device cannot switch the power off.',false)+'</div>':'<div class="c"><div class="lab">Charger</div>'+'<div class="mu">'+(cutText(CUT)?'The device cuts the power above '+cutText(CUT)+' (its relay protection, set in the Shelly web UI).':"The device's relay protection could not be read: check it in the Shelly web UI (Output protections).")+'</div>'+ck('c_ok','My charger is limited below these values.',false)+'</div>';
 if(PLAN.stop.length||PLAN.disable.length){const ns=PLAN.stop.filter(n=>['Led','Page','Meter'].indexOf(n)<0);
-if(ns.length||PLAN.disable.length)f+='<div class="c"><div class="lab">Other scripts</div><div class="mu">The plug runs at most 3 scripts and ChargeLens needs all 3. Nothing is deleted.</div>'+
+if(ns.length||PLAN.disable.length)f+='<div class="c"><div class="lab">Other scripts</div><div class="mu">The device runs at most 3 scripts and ChargeLens needs all 3. Nothing is deleted.</div>'+
 (ns.length?'<div class="r">To stop: '+ns.map(esc).join(', ')+'</div>':'')+(PLAN.disable.length?'<div class="r">Not to start at power-up: '+PLAN.disable.map(esc).join(', ')+'</div>':'')+ck('c_stop','Yes, stop and disable them (I can start them again later).',false)+'</div>'}
 if(!upd){const n=CUR;
 f+='<div class="c"><div class="lab">Setup</div>'+ck('o_tz','Set the time zone from this phone'+(TZ?' ('+esc(TZ)+')':' (not available)'),!!TZ)+
-'<div class="mu" style="margin-top:12px">Wi-Fi access point: the plug\'s own network, for use without a router. WPA2 only.</div>'+
+'<div class="mu" style="margin-top:12px">Wi-Fi access point: the device\'s own network, for use without a router. WPA2 only.</div>'+
 '<div class="f"><label for="ap_ssid">Network name (SSID)</label><input id="ap_ssid" value="'+esc(apSsid(DI.mac))+'" autocomplete="off" autocapitalize="off"></div>'+
 '<div class="f"><label for="ap_pass">Password (at least 8 characters; leave empty to skip the access point)</label><input id="ap_pass" type="password" autocomplete="new-password"></div><div class="er" id="e_ap"></div></div>'+
 '<div class="c"><div class="lab">Hardening</div>'+
-(n.cloud===true?ck('h_cloud','<span class="wn">&#9888;</span> Turn the Shelly cloud off',true,'No Shelly app access from outside the plug\'s networks.'):'')+
+(n.cloud===true?ck('h_cloud','<span class="wn">&#9888;</span> Turn the Shelly cloud off',true,'No Shelly app access from outside the device\'s networks.'):'')+
 (bleOn(n.ble)?ck('h_ble','<span class="wn">&#9888;</span> Turn Bluetooth off',true):'')+
 (n.mqtt===true?ck('h_mqtt','<span class="wn">&#9888;</span> Turn MQTT off',true):'')+
-(n.dbg===true?ck('h_dbg','<span class="wn">&#9888;</span> Turn the websocket debug logs off',true,'The installer turned them on to show its address in the plug&#39;s script console. ChargeLens does not need them.'):'')+
+(n.dbg===true?ck('h_dbg','<span class="wn">&#9888;</span> Turn the websocket debug logs off',true,'The installer turned them on to show its address in the device&#39;s script console. ChargeLens does not need them.'):'')+
 (n.in_mode&&n.in_mode!=='detached'?ck('h_button','<span class="wn">&#9888;</span> Make the button do nothing (it toggles the relay)',true):'')+
-ck('h_forget','Forget the home Wi-Fi at the end (recommended)',false,'Only with the access point set up. Nobody on your network can then reach the plug, but the plug has no internet clock and the next update needs it joined to a Wi-Fi again. You will have to connect to the access point to use it.')+'</div>'}
+ck('h_forget','Forget the home Wi-Fi at the end (recommended)',false,'Only with the access point set up. Nobody on your network can then reach the device, but the device has no internet clock and the next update needs it joined to a Wi-Fi again. You will have to connect to the access point to use it.')+'</div>'}
 f+='<div class="c"><button id="go" disabled>'+PL.btn+'</button><div class="er" id="e_go"></div><div id="busy" class="mu" style="display:none;margin-top:8px"><progress style="width:100%"></progress><div>Working&hellip; keep this page open. This takes about a minute; the steps are listed below.</div></div><button id="back">Leave without changes</button>'+(MODEL.relay?'<div class="mu" style="margin-top:8px">Nothing here switches the relay.</div>':'')+'</div>';
 $('app').innerHTML=f;sync()}
 function sync(){const need=['c_ok','c_stop'].every(k=>!$(k)||$(k).checked);if($('go'))$('go').disabled=BUSY||!need;
@@ -260,11 +260,11 @@ async function stopS(L,n){const id=idOf(L,n);if(id!==null)await rpc('Script.Stop
 async function run(){const upd=PLAN.mode==='update';let wrote=false,stopped=[];
 try{
 const files=await fetchAll();
-if(upd&&!await idle())throw new Error('The plug started charging. Nothing was changed; try again when the car is unplugged.');
+if(upd&&!await idle())throw new Error('The device started charging. Nothing was changed; try again when the car is unplugged.');
 const L=await list(),own=['Led','Page','Meter'];
 {const old={};for(const n of PLAN.write.concat(SELF&&loaderEntry(REL)?['Installer']:[])){const id=idOf(L,n);if(id!==null)old[n]=await g('/rpc/Script.GetCode?id='+id+'&offset=0&len=1').then(r=>1+r.left,()=>0)}
 const st=await g('/rpc/Sys.GetStatus').catch(()=>null),sh=fsShort(st&&st.fs_free,PLAN.write.concat(SELF&&loaderEntry(REL)?['Installer']:[]).map(n=>REL.files.find(x=>x.name===n)),old);
-if(sh!==null)throw new Error('the plug file system is too full ('+sh+' bytes short). Nothing was changed. Free space by deleting scripts you do not need, then try again')}
+if(sh!==null)throw new Error('the device file system is too full ('+sh+' bytes short). Nothing was changed. Free space by deleting scripts you do not need, then try again')}
 for(const n of PLAN.stop){log('Stopping '+esc(n));await stopS(L,n);stopped.push(n)}
 for(const n of PLAN.disable){const id=idOf(L,n);if(id!==null)await rpc('Script.SetConfig',{id:id,config:{enable:false}})}
 wrote=true;$('back').style.display='none';
@@ -295,8 +295,8 @@ else if(pw)log('The access point password must have at least 8 characters: skipp
 if(pid!==null&&tail!=='ap'){const u='/script/'+pid+'/ui'+(upd?'':'?p=setup');log((upd?'Updated. ':'Installed. ')+'<a href="'+u+'">Open '+(upd?'the daily page':'the setup page')+'</a>','ok');
 $('back').style.display='none';if(up)setTimeout(()=>{location.href=u},2500)}
 }catch(e){log('Stopped: '+esc(e.message)+'.','er');
-if(wrote)log('The meter is stopped: energy is not counted. Press '+$('go').textContent+' again; if that fails, restart the plug (the meter starts at power-up).','er');
-else if(stopped.length){try{await restore(stopped);log('The scripts that were stopped were started again.')}catch(x){log('Start the meter by hand in the plug web UI (Scripts) or restart the plug.','er')}}
+if(wrote)log('The meter is stopped: energy is not counted. Press '+$('go').textContent+' again; if that fails, restart the device (the meter starts at power-up).','er');
+else if(stopped.length){try{await restore(stopped);log('The scripts that were stopped were started again.')}catch(x){log('Start the meter by hand in the device web UI (Scripts) or restart the device.','er')}}
 BUSY=false;sync()}finally{const b=$('busy');if(b)b.style.display='none'}}
 document.addEventListener('click',e=>{const id=e.target.id;
 if(id==='go'){BUSY=true;$('go').disabled=true;$('e_go').textContent='';$('busy').style.display='';run()}

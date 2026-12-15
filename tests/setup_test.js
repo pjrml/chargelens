@@ -36,7 +36,7 @@ t("validate_y_vs_cutoff", function () {
   eq("below", validateForm(form({y: 11}), M2, c).errors, {});
   eq("equal", typeof validateForm(form({y: 12}), M2, c).errors.y, "string");
   eq("above", typeof validateForm(form({y: 13}), M2, c).errors.y, "string");
-  eq("msg", validateForm(form({y: 12}), M2, c).errors.y, "Below the relay current cut-off (12 A): lower it, or raise the cut-off in the plug settings");
+  eq("msg", validateForm(form({y: 12}), M2, c).errors.y, "Below the relay current cut-off (12 A): lower it, or raise the cut-off in the device settings");
   eq("no cut", validateForm(form({y: 12}), M2).errors, {});
   eq("null cut", validateForm(form({y: 12}), M2, null).errors, {});
   eq("null limit", validateForm(form({y: 12}), M2, cutOf(null)).errors, {});
@@ -395,7 +395,7 @@ t("pm_export", function () {
 t("pm_import", function () {
   let plus = exportDoc(cur({}), "dev", NOW), r = importCheck(plus, MP, cur({model: "S3PL-30116EU"}));
   eq("plus file refused", r.ok, false);
-  eq("family text", r.errors.join("|").indexOf("different plug family") >= 0, true);
+  eq("family text", r.errors.join("|").indexOf("different device family") >= 0, true);
   let pm = exportDoc(cur({model: "S3PL-30116EU"}), "dev", NOW), q = importCheck(pm, MP, cur({model: "S3PL-30116EU"}));
   eq("pm file ok", q.ok, true);
   eq("no relay text", q.relay, "");
