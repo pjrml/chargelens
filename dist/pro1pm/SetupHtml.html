@@ -166,7 +166,7 @@ if(doc.mail!==undefined&&(!doc.mail||typeof doc.mail!=='object'||MAILK.some(k=>d
 if(er.length)return{ok:false,errors:er,changes:ch,next:null};
 const f={},cc=cfgParse(JSON.stringify(cf));CFG_ORD.forEach(k=>{f[k]=cf[k]===undefined?cc[k]:cf[k]});
 NATK.forEach(k=>{f[k]=nt[k]});
-const nn=[];if(!inOk(nt.in_mode)){nn.push('Button mode '+JSON.stringify(nt.in_mode)+' is not available on this device: kept the current one');f.in_mode=c&&c.native?c.native.in_mode:'detached'}
+const nn=[];if(!inOk(nt.in_mode)){nn.push('Button mode '+(nt.in_mode===undefined?'(missing)':JSON.stringify(nt.in_mode))+' is not available on this device: kept the current one');f.in_mode=c&&c.native?c.native.in_mode:'detached'}
 if(doc.mail)f.mail=doc.mail;
 const v=validateForm(f,model,c&&c.cut);
 Object.keys(v.errors).forEach(k=>er.push(k+': '+v.errors[k]));
@@ -206,7 +206,7 @@ fl('r','Residual current (A)','At or below this the socket counts as idle.',c.r)
 '<div class="mu" style="color:var(--warn);margin:16px 0 6px">&#9888; Limit your charger below these values. Above them the plug\'s relay switches the power off by itself, and it stays off until you switch it on again.</div><div class="mu">These are the plug\'s own settings; ChargeLens does not change them.</div>'+
 '<div class="f"><a href="'+cutLink(location.host)+'" target="_blank" rel="noopener">Open the plug settings</a><div class="mu">Opens the Shelly web UI in a new tab: Output protections.</div></div></div>'+
 '<div class="c"><div class="lab">Device</div>'+tx('name','Device name (optional, up to 64 characters)',n.name)+'</div>'+
-'<div class="c"><div class="lab">Button</div>'+sl('in_mode','The input',inOk(n.in_mode)?INMODES:[[esc(n.in_mode),'current: '+esc(n.in_mode)]].concat(INMODES),n.in_mode)+'</div>'+
+'<div class="c"><div class="lab">Button</div>'+sl('in_mode','The input',inOk(n.in_mode)?INMODES:[[esc(n.in_mode),'current: '+esc(n.in_mode)]].concat(INMODES),inOk(n.in_mode)?n.in_mode:esc(n.in_mode))+'</div>'+
 '<div class="c"><div class="lab">Price</div>'+fl('p','Price per kWh (0 = not set)','',c.p)+tx('cu','Currency label (1 to 4 characters)',c.cu)+sl('ds','Decimal separator',[['.','Dot (1.50)'],[',','Comma (1,50)']],c.ds)+sl('df','Date format',[['YMD','2026-11-20'],['DMY','20/11/2026'],['MDY','11/20/2026']],c.df)+'</div>'+
 '<div class="c"><div class="lab">Time</div>'+tx('tz','Time zone (e.g. Europe/Berlin)',n.tz)+'<button id="tzp" class="sm">Use this phone\'s time zone</button><div class="mu" id="clk" style="margin-top:10px"></div><button id="ts" class="sm">Set clock from this phone</button></div>'+
 '<div class="c"><div class="lab">Mail</div>'+tx('to','To',mt.to)+tx('cc','Cc',mt.cc)+tx('bcc','Bcc',mt.bcc)+tx('subject','Subject',mt.subject)+tx('lang','Language of {month_name} (e.g. pt-PT; empty = the phone\'s)',mt.lang)+

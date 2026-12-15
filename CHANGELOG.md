@@ -1,15 +1,14 @@
 # Changelog
 
-## Unreleased
-
-## 1.0.0-rc.11
+## Unreleased (1.0.0-rc.11, date added at release)
 
 - New model: the Shelly Pro 1PM (`SPSW-201PE15UL`, DIN rail, relay, no LED ring), table rating 15 A / 3450 W, tested
   on Wi-Fi only. New build `dist/pro1pm/`; the installer picks it from the model.
 - Pro 1PM: no LED ring card (colours show only on the daily page) and no "button does nothing" hardening item. The
   setup page offers five switch modes (does nothing, follows the switch, each switch change toggles, push button,
   only turns on) and writes only when you pick another one; an unknown mode is shown and left alone.
-- Import: a button mode the device does not offer is skipped with a notice; the rest is imported.
+- Import: on the Pro, a button mode it does not offer is skipped with a notice and the rest is imported; a file
+  from another plug family is refused as before.
 - What the Pro does with the clock after a power cut is not tested yet.
 - Plus Plug S, Plug S Gen3 and Plug PM Gen3: no change in behaviour.
 

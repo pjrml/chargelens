@@ -19,8 +19,8 @@ This installs everything from your phone or computer, with no tools. If it fails
 > "No cut-off" card instead and asks you to tick "I understand: this plug cannot switch the power off".
 >
 > **The Shelly Pro 1PM** (DIN rail, installed by an electrician) is installed the same way, from the device's web UI
-> over Wi-Fi (tested on Wi-Fi only). The installer does not read the LED ring settings and does not change the
-> input mode of the Pro: there is no button hardening item on it.
+> over Wi-Fi (tested on Wi-Fi only). The installer does not read or write the plug UI settings (`PLUGS_UI`) and
+> does not change the input mode of the Pro: there is no button hardening item on it.
 
 ## Before you start
 

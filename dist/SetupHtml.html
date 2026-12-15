@@ -122,14 +122,13 @@ const RNG=k=>{const a=CFG_NUM.find(x=>x[0]===k);return a?'Between '+a[2]+' and '
 const cutOf=sw=>{const o={},s=sw||{};['current_limit','power_limit','voltage_limit'].forEach(k=>{o[k]=typeof s[k]==='number'?s[k]:null});return o};
 const yProposal=c=>typeof c.current_limit==='number'&&c.current_limit>0?Math.round(c.current_limit*9)/10:cfgDef('y');
 const cutLink=h=>'http://'+h+'/#/switch/0/settings/protections';
-const inOk=m=>m==='detached'||m==='momentary';
 function validateForm(f,model,cut){
 const e={},raw={};CFG_ORD.forEach(k=>{raw[k]=f[k]});
 cfgBad(raw).forEach(k=>{e[k]=RNG(k)});
 const cl=cut&&cut.current_limit;
 if(!e.y&&typeof cl==='number'&&raw.y>=cl)e.y='Below the relay current cut-off ('+cl+' A): lower it, or raise the cut-off in the plug settings';
 const tz=String(f.tz||'').trim();if(!tz)e.tz='Enter a time zone, e.g. Europe/Berlin';
-if(!inOk(f.in_mode))e.in_mode='Pick one';
+if(f.in_mode!=='detached'&&f.in_mode!=='momentary')e.in_mode='Pick one';
 const name=String(f.name||'').trim();if(name.length>64)e.name='At most 64 characters';
 if(f.ap&&f.ap.on&&String(f.ap.pass||'').length<8)e.ap_pass='At least 8 characters';
 let cfg=null,mail=null;
@@ -165,7 +164,6 @@ if(doc.mail!==undefined&&(!doc.mail||typeof doc.mail!=='object'||MAILK.some(k=>d
 if(er.length)return{ok:false,errors:er,changes:ch,next:null};
 const f={},cc=cfgParse(JSON.stringify(cf));CFG_ORD.forEach(k=>{f[k]=cf[k]===undefined?cc[k]:cf[k]});
 NATK.forEach(k=>{f[k]=nt[k]});
-const nn=[];if(!inOk(nt.in_mode)){nn.push('Button mode '+JSON.stringify(nt.in_mode)+' is not available on this device: kept the current one');f.in_mode=c&&c.native?c.native.in_mode:'detached'}
 if(doc.mail)f.mail=doc.mail;
 const v=validateForm(f,model,c&&c.cut);
 Object.keys(v.errors).forEach(k=>er.push(k+': '+v.errors[k]));
@@ -176,7 +174,7 @@ CFG_ORD.forEach(k=>{if(o[k]!==p[k])ch.push({field:k,from:o[k],to:p[k]})});
 NATK.forEach(k=>{if(on[k]!==v.native[k])ch.push({field:k,from:on[k],to:v.native[k]})});
 MAILK.forEach(k=>{if(String(om[k]||'')!==String(nm[k]||''))ch.push({field:k,from:String(om[k]||''),to:String(nm[k]||'')})})}
 const a=nt.current_limit,w=nt.power_limit,q=x=>typeof x==='number'?x:'?';
-return{ok:true,errors:er,changes:ch,next:next,notes:nn,relay:typeof a==='number'||typeof w==='number'?'Relay protection in the file (shown only, not applied): '+q(a)+' A / '+q(w)+' W':''}}
+return{ok:true,errors:er,changes:ch,next:next,relay:typeof a==='number'||typeof w==='number'?'Relay protection in the file (shown only, not applied): '+q(a)+' A / '+q(w)+' W':''}}
 const bleState=c=>{if(!c)return null;const en=typeof c.enable==='boolean'?c.enable:null,rp=c.rpc&&typeof c.rpc.enable==='boolean'?c.rpc.enable:null;return en===null&&rp===null?null:{en:en,rpc:rp}};
 const bleOn=b=>b?(b.en===true||b.rpc===true):null;
 const dbgOn=c=>{const w=c&&c.debug&&c.debug.websocket;return w&&typeof w.enable==='boolean'?w.enable:null};
@@ -269,7 +267,7 @@ async function importFile(f){IMP=null;$('im_go').innerHTML='';let d;
 try{d=JSON.parse(await f.text())}catch(e){$('im_res').innerHTML='<div class="er">Not a valid file.</div>';return}
 const r=importCheck(d,MODEL,{model:DI.model,cfg:OLD.cfg,mail:OLD.mail,native:OLD.native,cut:OLD.cut});
 if(!r.ok){$('im_res').innerHTML=r.errors.map(x=>'<div class="er">'+esc(x)+'</div>').join('');return}
-IMP=r.next;$('im_res').innerHTML=r.notes.map(x=>'<div class="mu">'+esc(x)+'</div>').join('')+(r.relay?'<div class="mu">'+esc(r.relay)+'</div>':'')+(r.changes.length?'<div class="mu">Will change:</div>'+r.changes.map(c=>'<div>'+esc(c.field)+': '+esc(c.from)+' &rarr; '+esc(c.to)+'</div>').join(''):'<div class="mu">Nothing differs.</div>');
+IMP=r.next;$('im_res').innerHTML=(r.relay?'<div class="mu">'+esc(r.relay)+'</div>':'')+(r.changes.length?'<div class="mu">Will change:</div>'+r.changes.map(c=>'<div>'+esc(c.field)+': '+esc(c.from)+' &rarr; '+esc(c.to)+'</div>').join(''):'<div class="mu">Nothing differs.</div>');
 if(r.changes.length)$('im_go').innerHTML='<button id="ia">Apply import</button>'}
 document.addEventListener('input',e=>{if(OLD&&e.target.id&&e.target.id.charAt(0)==='f')bands();if(OLD&&MODEL)lims()});
 function lims(){const a=$('e_y');if(a)a.textContent=validateForm(readForm(),MODEL,CUT).errors.y||''}

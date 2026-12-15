@@ -111,8 +111,9 @@ only when you pick another one:
 - *only turns the relay on*
 
 An unknown current mode is shown as *current: <value>* and left alone. ChargeLens never changes the input type or
-input 2. Importing a configuration exported from another model skips a button mode this device does not offer, with
-a notice, and imports the rest.
+input 2. Import accepts only a file from the same plug family (a file from another family is refused as a whole).
+On the Pro, a button mode in the file that is not one of the five above is skipped with a notice and the rest is
+imported.
 
 **On the Plus Plug S and Plug S Gen3:**
 
@@ -179,8 +180,8 @@ new network. See [security.md](security.md).
 ## Hardening
 
 Shows whether the cloud, Bluetooth, MQTT and the websocket debug logs are on and whether the button toggles the
-relay; *Fix* turns off the ticked items. Cloud off means no Shelly app access from outside the plug's networks.
-The websocket debug logs are only needed to see script output in the console of the Shelly web UI; the
+relay (not on the Pro 1PM); *Fix* turns off the ticked items. Cloud off means no Shelly app access from outside
+the plug's networks. The websocket debug logs are only needed to see script output in the console of the Shelly web UI; the
 `Installer` script turns them on when it starts.
 
 ## Export and import

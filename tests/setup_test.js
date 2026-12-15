@@ -461,15 +461,12 @@ t("ui_inmode_not_pro_value", function () {
   eq("follow refused", validateForm(form({in_mode: "follow"}), M2).errors.in_mode, "Pick one");
   eq("no Switch.SetConfig", writePlan(st({in_mode: "detached"}), st({in_mode: "momentary"})).map(function (p) { return p.rpc; }), ["PLUGS_UI.SetConfig"]);
 });
-t("import_inmode_other_model", function () {
+t("import_inmode_unknown_refused", function () {
   let s = cur({}), d = JSON.parse(JSON.stringify(exportDoc(s, "dev", NOW)));
-  d.native.in_mode = "follow"; d.native.name = "Renamed"; d.cfg.p = 0.5;
+  d.native.in_mode = "follow";
   let r = importCheck(d, M2, s);
-  eq("still ok", r.ok, true);
-  eq("rest imported", r.changes.map(function (c) { return c.field; }), ["p", "name"]);
-  eq("kept in_mode", r.next.native.in_mode, "detached");
-  eq("notice", r.notes, ['Button mode "follow" is not available on this device: kept the current one']);
-  eq("no button step", writePlan(s, r.next).map(function (p) { return p.rpc; }), ["KVS.Set", "Sys.SetConfig"]);
+  eq("refused as in rc.10", r.ok, false);
+  eq("error", r.errors, ["in_mode: Pick one"]);
 });
 //@end
 //@if !relay

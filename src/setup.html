@@ -58,9 +58,6 @@ const yProposal=c=>typeof c.current_limit==='number'&&c.current_limit>0?Math.rou
 //@if relay
 const cutLink=h=>'http://'+h+'/#/switch/0/settings/protections';
 //@end
-//@if btnui
-const inOk=m=>m==='detached'||m==='momentary';
-//@end
 //@if btnsw
 const inOk=m=>INMODES.some(x=>x[0]===m);
 //@end
@@ -73,7 +70,7 @@ if(!e.y&&typeof cl==='number'&&raw.y>=cl)e.y='Below the relay current cut-off ('
 //@end
 const tz=String(f.tz||'').trim();if(!tz)e.tz='Enter a time zone, e.g. Europe/Berlin';
 //@if btnui
-if(!inOk(f.in_mode))e.in_mode='Pick one';
+if(f.in_mode!=='detached'&&f.in_mode!=='momentary')e.in_mode='Pick one';
 //@end
 //@if btnsw
 if(!inOk(f.in_mode)&&f.in_mode!==f.in_cur)e.in_mode='Pick one';
@@ -140,8 +137,8 @@ if(doc.mail!==undefined&&(!doc.mail||typeof doc.mail!=='object'||MAILK.some(k=>d
 if(er.length)return{ok:false,errors:er,changes:ch,next:null};
 const f={},cc=cfgParse(JSON.stringify(cf));CFG_ORD.forEach(k=>{f[k]=cf[k]===undefined?cc[k]:cf[k]});
 NATK.forEach(k=>{f[k]=nt[k]});
-//@if relay
-const nn=[];if(!inOk(nt.in_mode)){nn.push('Button mode '+JSON.stringify(nt.in_mode)+' is not available on this device: kept the current one');f.in_mode=c&&c.native?c.native.in_mode:'detached'}
+//@if btnsw
+const nn=[];if(!inOk(nt.in_mode)){nn.push('Button mode '+(nt.in_mode===undefined?'(missing)':JSON.stringify(nt.in_mode))+' is not available on this device: kept the current one');f.in_mode=c&&c.native?c.native.in_mode:'detached'}
 //@end
 if(doc.mail)f.mail=doc.mail;
 const v=validateForm(f,model,c&&c.cut);
@@ -154,8 +151,14 @@ NATK.forEach(k=>{if(on[k]!==v.native[k])ch.push({field:k,from:on[k],to:v.native[
 MAILK.forEach(k=>{if(String(om[k]||'')!==String(nm[k]||''))ch.push({field:k,from:String(om[k]||''),to:String(nm[k]||'')})})}
 //@if relay
 const a=nt.current_limit,w=nt.power_limit,q=x=>typeof x==='number'?x:'?';
+//@end
+//@if btnui
+return{ok:true,errors:er,changes:ch,next:next,relay:typeof a==='number'||typeof w==='number'?'Relay protection in the file (shown only, not applied): '+q(a)+' A / '+q(w)+' W':''}}
+//@end
+//@if btnsw
 return{ok:true,errors:er,changes:ch,next:next,notes:nn,relay:typeof a==='number'||typeof w==='number'?'Relay protection in the file (shown only, not applied): '+q(a)+' A / '+q(w)+' W':''}}
-//@else
+//@end
+//@if !relay
 return{ok:true,errors:er,changes:ch,next:next,relay:''}}
 //@end
 /* BLE differs by generation: Gen3 {rpc:{enable}}, Gen2 {enable, rpc:{enable}}; state = {en, rpc} (null = field absent) or null */
@@ -215,7 +218,7 @@ fl('r','Residual current (A)','At or below this the socket counts as idle.',c.r)
 '<div class="c"><div class="lab">Button</div>'+sl('in_mode','The button',[['detached','does nothing'],['momentary','toggles the relay']],n.in_mode)+'</div>'+
 //@end
 //@if btnsw
-'<div class="c"><div class="lab">Button</div>'+sl('in_mode','The input',inOk(n.in_mode)?INMODES:[[esc(n.in_mode),'current: '+esc(n.in_mode)]].concat(INMODES),n.in_mode)+'</div>'+
+'<div class="c"><div class="lab">Button</div>'+sl('in_mode','The input',inOk(n.in_mode)?INMODES:[[esc(n.in_mode),'current: '+esc(n.in_mode)]].concat(INMODES),inOk(n.in_mode)?n.in_mode:esc(n.in_mode))+'</div>'+
 //@end
 '<div class="c"><div class="lab">Price</div>'+fl('p','Price per kWh (0 = not set)','',c.p)+tx('cu','Currency label (1 to 4 characters)',c.cu)+sl('ds','Decimal separator',[['.','Dot (1.50)'],[',','Comma (1,50)']],c.ds)+sl('df','Date format',[['YMD','2026-11-20'],['DMY','20/11/2026'],['MDY','11/20/2026']],c.df)+'</div>'+
 '<div class="c"><div class="lab">Time</div>'+tx('tz','Time zone (e.g. Europe/Berlin)',n.tz)+'<button id="tzp" class="sm">Use this phone\'s time zone</button><div class="mu" id="clk" style="margin-top:10px"></div><button id="ts" class="sm">Set clock from this phone</button></div>'+
@@ -332,7 +335,7 @@ async function importFile(f){IMP=null;$('im_go').innerHTML='';let d;
 try{d=JSON.parse(await f.text())}catch(e){$('im_res').innerHTML='<div class="er">Not a valid file.</div>';return}
 const r=importCheck(d,MODEL,{model:DI.model,cfg:OLD.cfg,mail:OLD.mail,native:OLD.native,cut:OLD.cut});
 if(!r.ok){$('im_res').innerHTML=r.errors.map(x=>'<div class="er">'+esc(x)+'</div>').join('');return}
-//@if relay
+//@if btnsw
 IMP=r.next;$('im_res').innerHTML=r.notes.map(x=>'<div class="mu">'+esc(x)+'</div>').join('')+(r.relay?'<div class="mu">'+esc(r.relay)+'</div>':'')+(r.changes.length?'<div class="mu">Will change:</div>'+r.changes.map(c=>'<div>'+esc(c.field)+': '+esc(c.from)+' &rarr; '+esc(c.to)+'</div>').join(''):'<div class="mu">Nothing differs.</div>');
 //@else
 IMP=r.next;$('im_res').innerHTML=(r.relay?'<div class="mu">'+esc(r.relay)+'</div>':'')+(r.changes.length?'<div class="mu">Will change:</div>'+r.changes.map(c=>'<div>'+esc(c.field)+': '+esc(c.from)+' &rarr; '+esc(c.to)+'</div>').join(''):'<div class="mu">Nothing differs.</div>');

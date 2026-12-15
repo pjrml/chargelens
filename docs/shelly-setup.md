@@ -28,13 +28,13 @@ electrician and is out of scope here: follow Shelly's own installation guide and
 assumes a table rating of 15 A / 3450 W for the model `SPSW-201PE15UL`; check the rating on your device.
 
 It was tested on Wi-Fi only (not on Ethernet). Its own access point is named like `ShellyPro1PM-XXXXXX`. Sections 1
-to 3 below apply to it as they are, with these differences:
+to 3 below apply to it, with different menu labels (they come from Plus Plug S firmware) and these differences:
 
 1. The device has no LED ring: colours show only on the daily page.
 2. The device has no button hardening item: the installer and the setup page do not offer *button does nothing*
-   on it. Choose what the switch input does on the setup page instead ([configuration.md](configuration.md#button)).
-3. What the device does with the clock after a power cut is not tested yet; check the clock on the daily page
-   after a power-up and press *Set the clock from this phone* when it says *clock unknown*.
+   on it. What the switch input does is set on the setup page ([configuration.md](configuration.md#button)).
+3. What the device does with the clock after a power cut is not tested yet. After a power-up, the daily page may
+   say *clock unknown*; then see [usage.md](usage.md#the-clock-and-undated-charges) for setting the clock.
 
 ## 1. Power it and join its own network
 

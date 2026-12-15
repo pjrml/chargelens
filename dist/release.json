@@ -40,8 +40,8 @@
       "path": "dist/SetupHtml.html",
       "kind": "data",
       "enable": false,
-      "size": 34335,
-      "crc32": 1142209812
+      "size": 34057,
+      "crc32": 2795543674
     },
     {
       "name": "MailTpl",
@@ -112,8 +112,8 @@
           "path": "dist/SetupHtml.html",
           "kind": "data",
           "enable": false,
-          "size": 34335,
-          "crc32": 1142209812
+          "size": 34057,
+          "crc32": 2795543674
         },
         {
           "name": "MailTpl",
@@ -254,8 +254,8 @@
           "path": "dist/pro1pm/SetupHtml.html",
           "kind": "data",
           "enable": false,
-          "size": 33398,
-          "crc32": 4249182813
+          "size": 33466,
+          "crc32": 1179620192
         },
         {
           "name": "MailTpl",
