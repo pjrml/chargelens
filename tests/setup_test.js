@@ -437,12 +437,14 @@ t("import_inmode_other_model", function () {
   let s = cur({model: "SPSW-201PE15UL", native: {in_mode: "follow", tz: "Europe/Berlin", name: "My plug", ap: {ssid: "chargelens-ab12", enable: true}, cloud: false, ble: {en: false, rpc: false}, mqtt: false}});
   let d = JSON.parse(JSON.stringify(exportDoc(s, "dev", NOW))), ok = importCheck(d, PRO, s);
   eq("valid mode ok", ok.ok, true);
-  d.native.in_mode = "x";
+  eq("no notes", ok.notes, []);
+  d.native.in_mode = "x"; d.native.name = "Renamed"; d.cfg.p = 0.5;
   let r = importCheck(d, PRO, s);
-  eq("refused", r.ok, false);
-  eq("notice", r.errors, ["in_mode: Pick one"]);
-  eq("no change", r.changes, []);
-  eq("nothing next", r.next, null);
+  eq("still ok", r.ok, true);
+  eq("rest imported", r.changes.map(function (c) { return c.field; }), ["p", "name"]);
+  eq("kept in_mode", r.next.native.in_mode, "follow");
+  eq("notice", r.notes, ['Button mode "x" is not available on this device: kept the current one']);
+  eq("no button step", writePlan(s, r.next).map(function (p) { return p.rpc; }), ["KVS.Set", "Sys.SetConfig"]);
 });
 //@end
 //@if btnui
@@ -452,11 +454,22 @@ t("ui_inmode_not_pro_value", function () {
 });
 t("import_inmode_other_model", function () {
   let s = cur({}), d = JSON.parse(JSON.stringify(exportDoc(s, "dev", NOW)));
-  d.native.in_mode = "follow";
+  d.native.in_mode = "follow"; d.native.name = "Renamed"; d.cfg.p = 0.5;
   let r = importCheck(d, M2, s);
-  eq("refused", r.ok, false);
-  eq("notice", r.errors, ["in_mode: Pick one"]);
-  eq("no change", r.changes, []);
-  eq("nothing next", r.next, null);
+  eq("still ok", r.ok, true);
+  eq("rest imported", r.changes.map(function (c) { return c.field; }), ["p", "name"]);
+  eq("kept in_mode", r.next.native.in_mode, "detached");
+  eq("notice", r.notes, ['Button mode "follow" is not available on this device: kept the current one']);
+  eq("no button step", writePlan(s, r.next).map(function (p) { return p.rpc; }), ["KVS.Set", "Sys.SetConfig"]);
+});
+//@end
+//@if !relay
+t("import_inmode_no_button", function () {
+  let s = cur({model: "S3PL-30116EU"}), d = JSON.parse(JSON.stringify(exportDoc(s, "dev", NOW)));
+  d.native.in_mode = "momentary"; d.native.name = "Renamed";
+  let r = importCheck(d, MP, s);
+  eq("ok", r.ok, true);
+  eq("rest imported", r.changes.map(function (c) { return c.field; }), ["name"]);
+  eq("no in_mode", Object.keys(r.next.native).indexOf("in_mode"), -1);
 });
 //@end
