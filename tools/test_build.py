@@ -46,6 +46,12 @@ try:
             text = open(os.path.join(dp, fn), "rb").read().decode("ascii")
             for bad in ("@if ", "@else", "@end"):
                 assert bad not in text, "%s contains %r" % (fn, bad)
+    # Led: the Pro build keeps the band events but never writes the ring
+    pro = open(os.path.join(tmp, "dist", "pro1pm", "Led.js"), "rb").read().decode("ascii")
+    assert "cc_band" in pro and "cc_ask" in pro
+    for bad in ("SetConfig", "PLUGS_UI", "plugpm_ui"):
+        assert bad not in pro, "pro1pm Led.js contains %r" % bad
+    assert "PLUGS_UI.SetConfig" in open(os.path.join(tmp, "dist", "Led.js"), "rb").read().decode("ascii")
     # check_models: btn must match the build's button flags
     bd = shelly.load_builds()
     build.check_models(bd)

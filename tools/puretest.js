@@ -37,7 +37,7 @@ function expandLibs(file, code, pageOnly) {
 
 // Feature markers: whole lines //@if FLAG, //@if !FLAG, //@else, //@end (or the <!--@if FLAG--> form).
 // Mirrors apply_features in tools/shelly.py (same regex, same errors).
-const FEATURES_KNOWN = ["relay"];
+const FEATURES_KNOWN = ["relay", "led", "btnui", "btnsw"];
 const FEATURE_MARK = /^[ \t]*(?:\/\/|<!--)[ \t]*@(if|else|end)(?:[ \t]+(!?)(\w+))?[ \t]*(?:-->)?[ \t]*$/;
 function applyFeatures(code, features, where) {
   const out = [];

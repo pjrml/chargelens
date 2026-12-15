@@ -32,6 +32,7 @@ function band(a, on, prev, c) {
   return raw;
 }
 
+//@if led
 // what Led writes after a band change or a real config change: "off" (lo 0, once), "none", or "band"
 function ledWrite(prev, lo) {
   if (lo === 0) return prev === "off" ? "none" : "off";
@@ -51,31 +52,40 @@ function ledColour(b, noClock, c) {
   if (b === 3) return {rgb: [100, 70, 0], brightness: c.lb};
   return {rgb: [0, 0, 100], brightness: c.lb};  // residual
 }
+//@end
 
-//@if relay
+// Ring code is the `led` flag. Where it also depends on the relay, the two variants are separate blocks keyed by
+// `btnui` (the relay + ring build, plugs) and `!relay` (the ring-only Plug PM Gen3 build): the marker syntax has no
+// nesting or AND, and the Pro build (relay, no led) must carry neither.
+//@if btnui
 // relay off (PLUGS_UI 'off' colour): dark, or purple while the clock is unknown
 function ledOff(noClock, c) {
   if (noClock) return {rgb: [60, 0, 100], brightness: c.lb};
   return {rgb: [0, 0, 0], brightness: 0};
 }
-//@end
 
+// SetConfig params for a ledWrite result w ("band" or the off mode).
+function ledParams(w, b, noClock, c) {
+  if (w !== "band") return {config: {leds: {mode: "off"}}};
+  let ch = {};
+  ch.on = ledColour(b, noClock, c);
+  ch.off = ledOff(noClock, c);
+  let colors = {};
+  colors["switch:0"] = ch;
+  return {config: {leds: {mode: "switch", colors: colors}}};
+}
+//@end
+//@if !relay
 // SetConfig params for a ledWrite result w ("band" or the off mode). The Plug PM Gen3 ring has no off colour.
 function ledParams(w, b, noClock, c) {
   if (w !== "band") return {config: {leds: {mode: "off"}}};
   let ch = {};
   ch.on = ledColour(b, noClock, c);
-  //@if relay
-  ch.off = ledOff(noClock, c);
-  //@end
   let colors = {};
-  //@if relay
-  colors["switch:0"] = ch;
-  //@else
   colors["pm1:0"] = ch;
-  //@end
   return {config: {leds: {mode: "switch", colors: colors}}};
 }
+//@end
 
 // v2: data of the cc_band event Meter uses for sessions (0 off/residual, 1 red, 2 green, 3 yellow)
 function bandEventData(b) { return {b: b}; }
@@ -84,21 +94,39 @@ function bandEventData(b) { return {b: b}; }
 // ==== DEVICE ====
 //@if relay
 let MC = "switch:0";  // metering component
+//@end
+//@if btnui
 let UI_SET = "PLUGS_UI.SetConfig";
-//@else
+//@end
+//@if !relay
 let MC = "pm1:0";
 let UI_SET = "plugpm_ui.SetConfig";
 //@end
 let POLL_MS = 2000;
 
+//@if led
 let cur = -1, cand = -1, candSince = 0, lastErr = "none";
 let curNoClock = false;
 let c = LED_DEF, wrote = "", asked = false;
+//@else
+let cur = -1, cand = -1, candSince = 0;
+let c = LED_DEF, asked = false;
+//@end
 
 // writes the ring colours; emits cc_band only when the band changed (Meter saves KVS on band events)
+// Pro 1PM (no led flag): no ring write at all, only the band bookkeeping and the cc_band event
+//@if led
 function apply(b, noClock) {
+//@else
+function apply(b) {
+//@end
   let emit = b !== cur;
+//@if led
   cur = b; cand = -1; curNoClock = noClock;
+//@else
+  cur = b; cand = -1;
+//@end
+//@if led
   let w = ledWrite(wrote, c.lo);
   if (w !== "none") {
     wrote = w;
@@ -107,6 +135,7 @@ function apply(b, noClock) {
       if (err) { print("led: SetConfig failed: " + String(msg)); cur = -1; wrote = ""; }  // retry on next poll
     });
   }
+//@end
   if (emit) Shelly.emitEvent("cc_band", bandEventData(b));
 }
 
@@ -116,9 +145,13 @@ Shelly.addEventHandler(function (e) {
   if (!e || !e.info) return;
   if (e.info.event === "cc_ask" && cur >= 0) Shelly.emitEvent("cc_band", bandEventData(cur));
   else if (e.info.event === "cc_cfg" && e.info.data) {
+    //@if led
     let o = c;
+    //@end
     c = e.info.data;
+    //@if led
     if (cur >= 0 && (c.lo !== o.lo || (c.lo === 1 && c.lb !== o.lb))) apply(cur, curNoClock);
+    //@end
   }
 });
 
@@ -127,17 +160,27 @@ function poll() {
   let sys = Shelly.getComponentStatus("sys");
   if (!sw || !sys) return;
   if (!asked) { asked = true; Shelly.emitEvent("cc_cfgq", {}); return; }  // config first, then the first write
+  //@if led
   let nc = !clockOk(sys);
+  //@end
   //@if relay
   let b = band(sw.current || 0, sw.output === true, cur, c);
   //@else
   let b = band(sw.current || 0, true, cur, c);
   //@end
+  //@if led
   if (cur < 0) { apply(b, nc); return; }
   if (nc !== curNoClock) { apply(cur, nc); return; }  // clock set or lost: recolour now, same band
+  //@else
+  if (cur < 0) { apply(b); return; }
+  //@end
   if (b === cur) { cand = -1; return; }
   if (b !== cand) { cand = b; candSince = sys.uptime; return; }
+  //@if led
   if (sys.uptime - candSince >= c.hs) apply(b, nc);
+  //@else
+  if (sys.uptime - candSince >= c.hs) apply(b);
+  //@end
 }
 
 // first poll deferred: a SetConfig issued while the script is still loading is rejected ('bad config')
