@@ -1,4 +1,5 @@
 {
-  "plugs":    {"dir": "dist",          "features": ["relay"], "models": ["SNPL-00112EU", "EF3PL-00112EU"]},
-  "plugpmg3": {"dir": "dist/plugpmg3", "features": [],        "models": ["S3PL-30116EU"]}
+  "plugs":    {"dir": "dist",          "features": ["relay", "led", "btnui"], "models": ["SNPL-00112EU", "EF3PL-00112EU"]},
+  "plugpmg3": {"dir": "dist/plugpmg3", "features": ["led"],                   "models": ["S3PL-30116EU"]},
+  "pro1pm":   {"dir": "dist/pro1pm",   "features": ["relay", "btnsw"],        "models": ["SPSW-201PE15UL"]}
 }

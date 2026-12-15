@@ -16,17 +16,21 @@ try:
     build.build(tmp)
     rel = json.load(open(os.path.join(tmp, "dist", "release.json"), encoding="ascii"))
     b = rel["builds"]
-    assert sorted(b) == ["plugpmg3", "plugs"], sorted(b)
+    assert sorted(b) == ["plugpmg3", "plugs", "pro1pm"], sorted(b)
     assert rel["files"] == b["plugs"]["files"]
     assert b["plugs"]["models"] == ["SNPL-00112EU", "EF3PL-00112EU"]
     assert b["plugpmg3"]["models"] == ["S3PL-30116EU"]
+    assert b["pro1pm"]["models"] == ["SPSW-201PE15UL"]
     shared = ("Installer", "InstallHtml")
     for f in b["plugpmg3"]["files"]:
         if f["name"] not in shared:
             assert f["path"].startswith("dist/plugpmg3/"), f
+    for f in b["pro1pm"]["files"]:
+        if f["name"] not in shared:
+            assert f["path"].startswith("dist/pro1pm/"), f
     for f in b["plugs"]["files"]:
         if f["name"] not in shared:
-            assert f["path"].startswith("dist/") and not f["path"].startswith("dist/plugpmg3/"), f
+            assert f["path"].startswith("dist/") and not f["path"].startswith(("dist/plugpmg3/", "dist/pro1pm/")), f
     for name in b:
         tail = b[name]["files"][-2:]
         assert [f["name"] for f in tail] == list(shared), name
@@ -42,6 +46,16 @@ try:
             text = open(os.path.join(dp, fn), "rb").read().decode("ascii")
             for bad in ("@if ", "@else", "@end"):
                 assert bad not in text, "%s contains %r" % (fn, bad)
+    # check_models: btn must match the build's button flags
+    bd = shelly.load_builds()
+    build.check_models(bd)
+    bad = json.loads(json.dumps(bd))
+    bad["pro1pm"]["features"] = ["relay"]
+    try:
+        build.check_models(bad)
+        raise AssertionError("check_models accepted btn sw without btnsw")
+    except AssertionError as e:
+        assert "btn" in str(e), str(e)
     # pick_files: the build follows the device model
     bl = shelly.load_builds()
     assert shelly.pick_files(rel, bl, "S3PL-30116EU", None)[0] == "plugpmg3"

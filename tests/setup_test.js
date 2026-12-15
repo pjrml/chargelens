@@ -14,9 +14,11 @@ function U(h) { return String.fromCharCode(parseInt(h, 16)); }
 function esc(n) { return String.fromCharCode(92) + "u" + n; }
 
 t("models_literal", function () {
-  eq("gen2", MODELS["SNPL-00112EU"], {gen: 2, maxA: 12, maxW: 2500, build: "plugs", relay: 1});
-  eq("gen3", MODELS["EF3PL-00112EU"], {gen: 3, maxA: 12, maxW: 2500, build: "plugs", relay: 1});
+  eq("gen2", MODELS["SNPL-00112EU"], {gen: 2, maxA: 12, maxW: 2500, build: "plugs", relay: 1, btn: "ui"});
+  eq("gen3", MODELS["EF3PL-00112EU"], {gen: 3, maxA: 12, maxW: 2500, build: "plugs", relay: 1, btn: "ui"});
   eq("pm max A", MODELS["S3PL-30116EU"].maxA, 16);
+  eq("pm btn", MODELS["S3PL-30116EU"].btn, 0);
+  eq("pro", MODELS["SPSW-201PE15UL"], {gen: 2, maxA: 15, maxW: 3450, build: "pro1pm", relay: 1, btn: "sw"});
 });
 t("validate_ok_defaults", function () {
   let v = validateForm(form({}), M2);

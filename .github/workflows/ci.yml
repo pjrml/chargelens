@@ -28,7 +28,7 @@ jobs:
       - name: pure logic tests (Node), every build
         run: |
           set -e
-          for b in plugs plugpmg3; do
+          for b in plugs plugpmg3 pro1pm; do
             node tools/puretest.js --build $b tests/features_fixture.js tests/features_test.js
             node tools/puretest.js --build $b src/cfg_lib.js tests/cfg_test.js
             for t in meter meter_review stamp session session2 session3 event meter_cfg; do

@@ -18,7 +18,11 @@ def fails(code, text, features=("relay",)):
     raise AssertionError("no error for %r" % code)
 
 
-assert shelly.FEATURES_KNOWN == ("relay",)
+assert shelly.FEATURES_KNOWN == ("relay", "led", "btnui", "btnsw")
+for fl in ("led", "btnui", "btnsw"):
+    assert A("//@if %s\nA\n//@end\n" % fl, [fl]) == "A\n"
+    assert A("//@if %s\nA\n//@end\n" % fl, []) == ""
+fails("//@if nope\nA\n//@end", "nope")
 src = "a\n//@if relay\nb\n//@else\nc\n//@end\nd"
 assert A(src, ["relay"]) == "a\nb\nd"
 assert A(src, []) == "a\nc\nd"
@@ -40,8 +44,9 @@ fails("a\n//@if relay\nb", "line 2")
 for txt in ("", "x", "x\n", "a\nb\n\n"):
     assert A(txt, ["relay"]) == txt
 assert A("//@if relay\nb\n//@end\n", ["relay"]) == "b\n"
-assert shelly.build_features("plugs") == ["relay"]
-assert shelly.build_features("plugpmg3") == []
+assert shelly.build_features("plugs") == ["relay", "led", "btnui"]
+assert shelly.build_features("plugpmg3") == ["led"]
+assert shelly.build_features("pro1pm") == ["relay", "btnsw"]
 try:
     shelly.build_features("nope")
     raise AssertionError("no SystemExit")

@@ -130,7 +130,8 @@ def models_literal(text):
 
 def check_models(builds):
     """MODELS (identical in setup.html and install.html): every model is listed under its build in builds.json,
-    and relay is 1 exactly when that build has the relay feature."""
+    and relay is 1 exactly when that build has the relay feature,
+    btn is "ui" / "sw" / 0 for btnui / btnsw / neither."""
     a, b = models_literal(read("setup.html")), models_literal(read("install.html"))
     assert a and a == b, "MODELS differs between setup.html and install.html"
     models = json.loads(re.sub(r"([{,])(\w+):", r'\1"\2":', a))
@@ -138,6 +139,9 @@ def check_models(builds):
         assert m["build"] in builds, "MODELS %s: unknown build %s" % (model, m["build"])
         assert model in builds[m["build"]]["models"], "MODELS %s: not listed in builds.json under %s" % (model, m["build"])
         assert m["relay"] == (1 if "relay" in builds[m["build"]]["features"] else 0), "MODELS %s: relay flag" % model
+        feats = builds[m["build"]]["features"]
+        want = "ui" if "btnui" in feats else "sw" if "btnsw" in feats else 0
+        assert m["btn"] == want, "MODELS %s: btn flag" % model
     for name, bd in builds.items():
         for model in bd["models"]:
             assert model in models and models[model]["build"] == name, "builds.json %s: %s missing in MODELS" % (name, model)

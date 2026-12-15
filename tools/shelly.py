@@ -395,7 +395,7 @@ def delscript(ip, name_or_id):
     print("deleted script %s" % sid)
 
 
-FEATURES_KNOWN = ("relay",)
+FEATURES_KNOWN = ("relay", "led", "btnui", "btnsw")
 FEATURE_MARK = re.compile(r"^[ 	]*(?://|<!--)[ 	]*@(if|else|end)(?:[ 	]+(!?)(\w+))?[ 	]*(?:-->)?[ 	]*$")
 
 

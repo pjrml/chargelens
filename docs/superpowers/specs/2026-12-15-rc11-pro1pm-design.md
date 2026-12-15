@@ -36,7 +36,7 @@ configuration, not replace it.
 
 - Any ChargeLens action (install, setup Save with no change, update, hardening) changes the Pro's input mode,
   input type, `reverse`, Wi-Fi or protection values without the owner choosing it on the setup page.
-- The Plus Plug S Gen2 build grows (its flash has ~4 KB free).
+- The Plus Plug S Gen2 build grows beyond the `MODELS` line (its flash has ~4 KB free).
 
 ## Device facts (owner's unit, firmware 2.2.0, read 2026-12-15)
 
