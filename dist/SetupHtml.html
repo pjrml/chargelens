@@ -262,7 +262,7 @@ if(on&&e.ap_pass){$('e_ap_pass').textContent=e.ap_pass;return}
 if(on&&(!ssid||ssid.length>32)){$('e_ap_pass').textContent='The network name must be 1 to 32 characters';return}
 if(viaAp(location.hostname)&&!confirm('You are connected through this access point. Applying the change will disconnect you; reconnect to the new network afterwards. Continue?'))return;
 const bad=await runPlan([{rpc:'WiFi.SetConfig',params:{config:{ap:on?{ssid:ssid,pass:pass,is_open:false,enable:true}:{enable:false}}},label:'Access point'}],'ap_res','Done.');
-if(!bad)$('ap_pass').value='';try{await load()}catch(x){}}
+if(!bad)$('ap_pass').value='';await reload('ap_res')}
 function exportNow(){const s={model:DI.model,cfg:OLD.cfg,mail:OLD.mail,native:OLD.native,cut:OLD.cut},now=new Date(),b=new Blob([JSON.stringify(exportDoc(s,VER,now),null,1)],{type:'application/json'}),a=document.createElement('a');
 a.href=URL.createObjectURL(b);a.download=exportFile(s,now);document.body.appendChild(a);a.click();a.remove()}
 async function importFile(f){IMP=null;$('im_go').innerHTML='';let d;
@@ -278,10 +278,10 @@ if(id==='tzp')$('f_tz').value=Intl.DateTimeFormat().resolvedOptions().timeZone||
 if(id==='ts'){try{await g(B+'time?set='+Math.floor(Date.now()/1000));clock()}catch(x){$('clk').textContent='Could not set the clock'}}
 if(id==='save')save();
 if(id==='apx')apApply();
-if(id==='hf'){const P=hardenPlan({cloud:OLD.native.cloud,ble:OLD.native.ble,mqtt:OLD.native.mqtt,in_mode:OLD.native.in_mode,dbg:OLD.native.dbg},['cloud','ble','mqtt','button','dbg'].reduce((a,k)=>{const x=$('hb_'+k);a[k]=!!(x&&x.checked);return a},{}));if(!P.length){$('hr_res').innerHTML='<div class="mu">Nothing to fix.</div>';return}await runPlan(P,'hr_res','Done.');try{await load()}catch(x){}}
+if(id==='hf'){const P=hardenPlan({cloud:OLD.native.cloud,ble:OLD.native.ble,mqtt:OLD.native.mqtt,in_mode:OLD.native.in_mode,dbg:OLD.native.dbg},['cloud','ble','mqtt','button','dbg'].reduce((a,k)=>{const x=$('hb_'+k);a[k]=!!(x&&x.checked);return a},{}));if(!P.length){$('hr_res').innerHTML='<div class="mu">Nothing to fix.</div>';return}await runPlan(P,'hr_res','Done.');await reload('hr_res')}
 if(id==='ex')exportNow();
 if(id==='im')$('imf').click();
-if(id==='ia'&&IMP){$('ia').disabled=true;await runPlan(writePlan(OLD,IMP),'im_res','Imported. Live within about a minute.');IMP=null;$('im_go').innerHTML='';try{await load()}catch(x){}}
+if(id==='ia'&&IMP){$('ia').disabled=true;await runPlan(writePlan(OLD,IMP),'im_res','Imported. Live within about a minute.');IMP=null;$('im_go').innerHTML='';await reload('im_res')}
 if(id==='up'){$('up_res').textContent='';try{const L=await g('/rpc/Script.List'),s=L.scripts.find(x=>x.name==='Installer');if(!s){$('up_res').textContent='The installer is not on this device yet. See the documentation for how to update.';return}
 const ss=await rpc('KVS.Get',{key:'cc:ss'}).then(r=>ssState(0,r.value),e=>ssState(e.code||-1,'')),sw=await g('/rpc/Switch.GetStatus?id=0'),cr=await g('/rpc/KVS.Get?key=cc:cfg').then(r=>r.value).catch(()=>null);
 if(!idleOk(null,ss,curOf(sw),cfgParse(cr))){$('up_res').textContent='An open charging session or current above the residual threshold: update after charging.';return}
@@ -294,6 +294,7 @@ if(Object.keys(v.errors).length){$('res').textContent='Not saved: fix the marked
 const P=writePlan(OLD,v);if(!P.length){$('res').textContent='Nothing changed.';return}
 $('save').disabled=true;await runPlan(P,'res','Saved. Live within about a minute.');
 try{await load()}catch(x){}$('save').disabled=false}
+async function reload(o){const h=$(o)?$(o).innerHTML:'';try{await load()}catch(x){}if($(o))$(o).innerHTML=h}
 async function runPlan(P,o,okMsg){let h='',bad=0;$(o).innerHTML='';
 const fails=[];for(const p of P){if(skipItem(p,fails)){if(fails.indexOf('skip')<0){fails.push('skip');bad++;h+='<div class="er">&#10007; Mail template not saved; the stored one may be damaged - save again</div>';$(o).innerHTML=h}continue}
 try{if(p.params.name==='MailTpl'){const L=await g('/rpc/Script.List'),s=L.scripts.find(x=>x.name==='MailTpl');p.params.id=s?s.id:(await rpc('Script.Create',{name:'MailTpl'})).id;delete p.params.name}
