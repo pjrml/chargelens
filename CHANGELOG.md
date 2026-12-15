@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased (1.0.0-rc.11, date added at release)
+## Unreleased
+
+## 1.0.0-rc.11 (2026-12-15)
 
 - New model: the Shelly Pro 1PM (`SPSW-201PE15UL`, DIN rail, relay, no LED ring), table rating 15 A / 3450 W, tested
   on Wi-Fi only. New build `dist/pro1pm/`; the installer picks it from the model.
@@ -9,8 +11,11 @@
   only turns on) and writes only when you pick another one; an unknown mode is shown and left alone.
 - Import: on the Pro, a button mode it does not offer is skipped with a notice and the rest is imported; a file
   from another plug family is refused as before.
-- What the Pro does with the clock after a power cut is not tested yet.
-- Plus Plug S, Plug S Gen3 and Plug PM Gen3: no change in behaviour.
+- Pro 1PM: tested after a power cut on site (meter restarts by itself, totals kept, relay restored by the Pro's own
+  setting).
+- All models: the pages say "device" instead of "plug", and the installer's Charger card and the setup's Relay
+  protection card show the model rating next to the device's own cut-off values.
+- Plus Plug S, Plug S Gen3 and Plug PM Gen3: no other change.
 
 ## 1.0.0-rc.10 (2026-11-23)
 
