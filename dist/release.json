@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0-rc.11",
-  "tag": "v1.0.0-rc.11",
+  "version": "1.0.0-rc.12",
+  "tag": "v1.0.0-rc.12",
   "repo": "pjrml/chargelens",
   "files": [
     {
@@ -9,7 +9,7 @@
       "kind": "code",
       "enable": true,
       "size": 21106,
-      "crc32": 3726502894
+      "crc32": 1787107995
     },
     {
       "name": "Led",
@@ -17,7 +17,7 @@
       "kind": "code",
       "enable": false,
       "size": 2579,
-      "crc32": 4281293607
+      "crc32": 987513771
     },
     {
       "name": "Page",
@@ -25,7 +25,7 @@
       "kind": "code",
       "enable": false,
       "size": 4494,
-      "crc32": 3843374864
+      "crc32": 3640753461
     },
     {
       "name": "PageHtml",
@@ -33,7 +33,7 @@
       "kind": "data",
       "enable": false,
       "size": 28718,
-      "crc32": 579728168
+      "crc32": 214938474
     },
     {
       "name": "SetupHtml",
@@ -41,7 +41,7 @@
       "kind": "data",
       "enable": false,
       "size": 34400,
-      "crc32": 519023414
+      "crc32": 4290166036
     },
     {
       "name": "MailTpl",
@@ -57,7 +57,7 @@
       "kind": "code",
       "enable": false,
       "size": 3308,
-      "crc32": 1128909764
+      "crc32": 904576848
     },
     {
       "name": "InstallHtml",
@@ -65,7 +65,7 @@
       "kind": "data",
       "enable": false,
       "size": 31100,
-      "crc32": 2123506031
+      "crc32": 547467875
     }
   ],
   "builds": {
@@ -81,7 +81,7 @@
           "kind": "code",
           "enable": true,
           "size": 21106,
-          "crc32": 3726502894
+          "crc32": 1787107995
         },
         {
           "name": "Led",
@@ -89,7 +89,7 @@
           "kind": "code",
           "enable": false,
           "size": 2579,
-          "crc32": 4281293607
+          "crc32": 987513771
         },
         {
           "name": "Page",
@@ -97,7 +97,7 @@
           "kind": "code",
           "enable": false,
           "size": 4494,
-          "crc32": 3843374864
+          "crc32": 3640753461
         },
         {
           "name": "PageHtml",
@@ -105,7 +105,7 @@
           "kind": "data",
           "enable": false,
           "size": 28718,
-          "crc32": 579728168
+          "crc32": 214938474
         },
         {
           "name": "SetupHtml",
@@ -113,7 +113,7 @@
           "kind": "data",
           "enable": false,
           "size": 34400,
-          "crc32": 519023414
+          "crc32": 4290166036
         },
         {
           "name": "MailTpl",
@@ -129,7 +129,7 @@
           "kind": "code",
           "enable": false,
           "size": 3308,
-          "crc32": 1128909764
+          "crc32": 904576848
         },
         {
           "name": "InstallHtml",
@@ -137,7 +137,7 @@
           "kind": "data",
           "enable": false,
           "size": 31100,
-          "crc32": 2123506031
+          "crc32": 547467875
         }
       ]
     },
@@ -152,7 +152,7 @@
           "kind": "code",
           "enable": true,
           "size": 20802,
-          "crc32": 1137874820
+          "crc32": 1774603414
         },
         {
           "name": "Led",
@@ -160,7 +160,7 @@
           "kind": "code",
           "enable": false,
           "size": 2429,
-          "crc32": 1615079106
+          "crc32": 743584087
         },
         {
           "name": "Page",
@@ -168,7 +168,7 @@
           "kind": "code",
           "enable": false,
           "size": 4442,
-          "crc32": 4224994387
+          "crc32": 1641164116
         },
         {
           "name": "PageHtml",
@@ -176,7 +176,7 @@
           "kind": "data",
           "enable": false,
           "size": 27989,
-          "crc32": 3666762833
+          "crc32": 3379909840
         },
         {
           "name": "SetupHtml",
@@ -184,7 +184,7 @@
           "kind": "data",
           "enable": false,
           "size": 31458,
-          "crc32": 2745371905
+          "crc32": 1859919555
         },
         {
           "name": "MailTpl",
@@ -200,7 +200,7 @@
           "kind": "code",
           "enable": false,
           "size": 3308,
-          "crc32": 1128909764
+          "crc32": 904576848
         },
         {
           "name": "InstallHtml",
@@ -208,7 +208,7 @@
           "kind": "data",
           "enable": false,
           "size": 31100,
-          "crc32": 2123506031
+          "crc32": 547467875
         }
       ]
     },
@@ -223,7 +223,7 @@
           "kind": "code",
           "enable": true,
           "size": 21106,
-          "crc32": 3726502894
+          "crc32": 1787107995
         },
         {
           "name": "Led",
@@ -231,7 +231,7 @@
           "kind": "code",
           "enable": false,
           "size": 1297,
-          "crc32": 3558210971
+          "crc32": 31014003
         },
         {
           "name": "Page",
@@ -239,7 +239,7 @@
           "kind": "code",
           "enable": false,
           "size": 4494,
-          "crc32": 3843374864
+          "crc32": 3640753461
         },
         {
           "name": "PageHtml",
@@ -247,7 +247,7 @@
           "kind": "data",
           "enable": false,
           "size": 28718,
-          "crc32": 579728168
+          "crc32": 214938474
         },
         {
           "name": "SetupHtml",
@@ -255,7 +255,7 @@
           "kind": "data",
           "enable": false,
           "size": 33786,
-          "crc32": 2130382080
+          "crc32": 208040776
         },
         {
           "name": "MailTpl",
@@ -271,7 +271,7 @@
           "kind": "code",
           "enable": false,
           "size": 3308,
-          "crc32": 1128909764
+          "crc32": 904576848
         },
         {
           "name": "InstallHtml",
@@ -279,7 +279,7 @@
           "kind": "data",
           "enable": false,
           "size": 31100,
-          "crc32": 2123506031
+          "crc32": 547467875
         }
       ]
     }

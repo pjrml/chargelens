@@ -1,4 +1,4 @@
-// ChargeLens Led v1.0.0-rc.11
+// ChargeLens Led v1.0.0-rc.12
 let x = {r: 0.1, g: 5, y: 11, h: 0.3, hr: 0.05, hs: 10, lo: 1, lb: 50};
 function z(l, n, d) {
 if (!n || l <= d.r) return 0;

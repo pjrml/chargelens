@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.0.0-rc.12 (2026-12-15)
+
+- Setup page: the result line of **Apply import**, **Fix** (hardening) and **Apply access point** stays on screen for
+  about 5 seconds; it used to vanish within a second when the page reloaded the settings.
+- Pro 1PM setup page: if the switch settings cannot be read, the page shows an error instead of a wrong button mode.
+- Installer: the "button does nothing" step is only offered when the model is known to have the LED-ring button.
+- Docs: script heap figures for rc.11 on the Plus Plug S Gen2, Plug PM Gen3 and Pro 1PM.
+
 ## 1.0.0-rc.11 (2026-12-15)
 
 - New model: the Shelly Pro 1PM (`SPSW-201PE15UL`, DIN rail, relay, no LED ring), table rating 15 A / 3450 W, tested
