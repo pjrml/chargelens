@@ -28,6 +28,7 @@ input[type=checkbox]{width:20px;height:20px;margin:0 10px 0 0;padding:0;vertical
 document.querySelector('img.lg').src=document.querySelector('link[rel=icon]').href;
 
 /* ==== PURE ==== */
+const rateText=m=>m?m.maxA+' A / '+m.maxW+' W':null;
 /*@lib cfg_lib.js*/
 const MODELS={"SNPL-00112EU":{gen:2,maxA:12,maxW:2500,build:"plugs",relay:1,btn:"ui"},"EF3PL-00112EU":{gen:3,maxA:12,maxW:2500,build:"plugs",relay:1,btn:"ui"},"S3PL-30116EU":{gen:3,maxA:16,maxW:3680,build:"plugpmg3",relay:0,btn:0},"SPSW-201PE15UL":{gen:2,maxA:15,maxW:3450,build:"pro1pm",relay:1,btn:"sw"}};
 //@if btnsw
@@ -209,7 +210,7 @@ fl('r','Residual current (A)','At or below this the socket counts as idle.',c.r)
 '<div class="c"><div class="lab">No cut-off</div><div class="mu" style="color:var(--warn)">&#9888; '+NOCUT+'</div></div>'+
 //@end
 //@if relay
-'<div class="c"><div class="lab">Relay protection</div>'+[['current_limit','Current','A'],['power_limit','Power','W'],['voltage_limit','Voltage','V']].map(x=>'<div style="margin-top:4px">'+x[1]+' cut-off: <b>'+(CUT[x[0]]===null?'unknown':CUT[x[0]]+' '+x[2])+'</b></div>').join('')+
+'<div class="c"><div class="lab">Relay protection</div>'+[['current_limit','Current','A'],['power_limit','Power','W'],['voltage_limit','Voltage','V']].map(x=>'<div style="margin-top:4px">'+x[1]+' cut-off: <b>'+(CUT[x[0]]===null?'unknown':CUT[x[0]]+' '+x[2])+'</b></div>').join('')+'<div class="mu" style="margin-top:4px">Model rating: '+rateText(MODEL)+'</div>'+
 '<div class="mu" style="color:var(--warn);margin:16px 0 6px">&#9888; Limit your charger below these values. Above them the device\'s relay switches the power off by itself, and it stays off until you switch it on again.</div><div class="mu">These are the device\'s own settings; ChargeLens does not change them.</div>'+
 '<div class="f"><a href="'+cutLink(location.host)+'" target="_blank" rel="noopener">Open the device settings</a><div class="mu">Opens the Shelly web UI in a new tab: Output protections.</div></div></div>'+
 //@end

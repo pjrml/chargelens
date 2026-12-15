@@ -479,3 +479,8 @@ t("import_inmode_no_button", function () {
   eq("no in_mode", Object.keys(r.next.native).indexOf("in_mode"), -1);
 });
 //@end
+t("rate_text", function () {
+  eq("pro", rateText(MODELS["SPSW-201PE15UL"]), "15 A / 3450 W");
+  eq("pm", rateText(MODELS["S3PL-30116EU"]), "16 A / 3680 W");
+  eq("none", rateText(null), null);
+});

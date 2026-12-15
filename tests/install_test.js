@@ -44,6 +44,11 @@ t("cut_text", function () {
   eq("not an object", cutText("x"), null);
   eq("undefined", cutText(undefined), null);
 });
+t("rate_text", function () {
+  eq("pro", rateText(MODELS["SPSW-201PE15UL"]), "15 A / 3450 W");
+  eq("plus", rateText(MODELS["SNPL-00112EU"]), "12 A / 2500 W");
+  eq("none", rateText(null), null);
+});
 t("fw_up_to_date", function () {
   eq("empty", fwUpToDate({}), true);
   eq("stable", fwUpToDate({stable: {version: "1.7.7"}}), false);

@@ -40,8 +40,8 @@
       "path": "dist/SetupHtml.html",
       "kind": "data",
       "enable": false,
-      "size": 34083,
-      "crc32": 115649471
+      "size": 34217,
+      "crc32": 2796977159
     },
     {
       "name": "MailTpl",
@@ -64,8 +64,8 @@
       "path": "dist/install.html",
       "kind": "data",
       "enable": false,
-      "size": 30944,
-      "crc32": 1001740333
+      "size": 31032,
+      "crc32": 1338030409
     }
   ],
   "builds": {
@@ -112,8 +112,8 @@
           "path": "dist/SetupHtml.html",
           "kind": "data",
           "enable": false,
-          "size": 34083,
-          "crc32": 115649471
+          "size": 34217,
+          "crc32": 2796977159
         },
         {
           "name": "MailTpl",
@@ -136,8 +136,8 @@
           "path": "dist/install.html",
           "kind": "data",
           "enable": false,
-          "size": 30944,
-          "crc32": 1001740333
+          "size": 31032,
+          "crc32": 1338030409
         }
       ]
     },
@@ -183,8 +183,8 @@
           "path": "dist/plugpmg3/SetupHtml.html",
           "kind": "data",
           "enable": false,
-          "size": 31222,
-          "crc32": 2748647392
+          "size": 31275,
+          "crc32": 1222340756
         },
         {
           "name": "MailTpl",
@@ -207,8 +207,8 @@
           "path": "dist/install.html",
           "kind": "data",
           "enable": false,
-          "size": 30944,
-          "crc32": 1001740333
+          "size": 31032,
+          "crc32": 1338030409
         }
       ]
     },
@@ -254,8 +254,8 @@
           "path": "dist/pro1pm/SetupHtml.html",
           "kind": "data",
           "enable": false,
-          "size": 33490,
-          "crc32": 1504311912
+          "size": 33624,
+          "crc32": 3758916305
         },
         {
           "name": "MailTpl",
@@ -278,8 +278,8 @@
           "path": "dist/install.html",
           "kind": "data",
           "enable": false,
-          "size": 30944,
-          "crc32": 1001740333
+          "size": 31032,
+          "crc32": 1338030409
         }
       ]
     }

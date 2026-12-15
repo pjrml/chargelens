@@ -23,6 +23,7 @@ input[type=checkbox]{width:20px;height:20px;margin:0 10px 0 0;padding:0;vertical
 <div id="more"></div>
 </div><script>
 document.querySelector('img.lg').src=document.querySelector('link[rel=icon]').href;
+const rateText=m=>m?m.maxA+' A / '+m.maxW+' W':null;
 function cfgNum() {
 let t = "r,0.1,0.02,1;g,5,1,11;y,11,1,12;h,0.3,0.05,1;hr,0.05,0.01,0.5;hs,10,2,60;sg,600,60,3600;p,0,0,10;lo,1,0,1;lb,50,5,100".split(";");
 let out = [], i, p;
@@ -202,7 +203,7 @@ $('app').innerHTML=
 '<div class="c"><div class="lab">Thresholds</div><div class="bar" id="bar"></div><div class="mu" id="leg"></div>'+
 fl('r','Residual current (A)','At or below this the socket counts as idle.',c.r)+fl('g','Minimum charging current (A)','A charging session starts above this.',c.g)+fl('y','Maximum normal current (A)','Above this the band turns yellow on the daily page. Proposed: 90% of the relay current cut-off'+(CUT.current_limit>0?' ('+CUT.current_limit+' A &rarr; '+yProposal(CUT)+' A, from this device\'s value)':'')+'. Set it from your charger: a little above the current it draws, and below the cut-off.',c.y)+
 '<details><summary>Advanced</summary>'+fl('h','Hysteresis (A)','',c.h)+fl('hr','Residual hysteresis (A)','',c.hr)+fl('hs','Band hold time (s)','',c.hs)+fl('sg','Session gap (s)','A session ends after this long without charging current.',c.sg)+'</details></div>'+
-'<div class="c"><div class="lab">Relay protection</div>'+[['current_limit','Current','A'],['power_limit','Power','W'],['voltage_limit','Voltage','V']].map(x=>'<div style="margin-top:4px">'+x[1]+' cut-off: <b>'+(CUT[x[0]]===null?'unknown':CUT[x[0]]+' '+x[2])+'</b></div>').join('')+
+'<div class="c"><div class="lab">Relay protection</div>'+[['current_limit','Current','A'],['power_limit','Power','W'],['voltage_limit','Voltage','V']].map(x=>'<div style="margin-top:4px">'+x[1]+' cut-off: <b>'+(CUT[x[0]]===null?'unknown':CUT[x[0]]+' '+x[2])+'</b></div>').join('')+'<div class="mu" style="margin-top:4px">Model rating: '+rateText(MODEL)+'</div>'+
 '<div class="mu" style="color:var(--warn);margin:16px 0 6px">&#9888; Limit your charger below these values. Above them the device\'s relay switches the power off by itself, and it stays off until you switch it on again.</div><div class="mu">These are the device\'s own settings; ChargeLens does not change them.</div>'+
 '<div class="f"><a href="'+cutLink(location.host)+'" target="_blank" rel="noopener">Open the device settings</a><div class="mu">Opens the Shelly web UI in a new tab: Output protections.</div></div></div>'+
 '<div class="c"><div class="lab">Device</div>'+tx('name','Device name (optional, up to 64 characters)',n.name)+'</div>'+
