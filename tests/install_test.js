@@ -315,3 +315,19 @@ t("fs_short", function () {
   eq("growth sums", fsShort(500, [fl("A", 1000), fl("B", 1000)], {A: 700, B: 700}), 100);
   eq("unknown free = no check", fsShort(undefined, [fl("A", 99999)], {}), null);
 });
+
+t("wants_ui", function () {
+  eq("plus", wantsUi(modelOf({model: "SNPL-00112EU"})), true);
+  eq("gen3", wantsUi(modelOf({model: "EF3PL-00112EU"})), true);
+  eq("pm", wantsUi(modelOf({model: "S3PL-30116EU"})), false);
+  eq("pro", wantsUi(modelOf({model: "SPSW-201PE15UL"})), false);
+  eq("null", wantsUi(null), false);
+});
+t("pro_no_button_hardening", function () {
+  let pro = modelOf({model: "SPSW-201PE15UL"}), plus = modelOf({model: "SNPL-00112EU"});
+  eq("pro", hardenPlan({in_mode: "follow"}, {button: true}, pro), []);
+  eq("plus", hardenPlan({in_mode: "follow"}, {button: true}, plus).map(function (p) { return p.label; }), ["Button does nothing"]);
+});
+t("pro_model_accepted", function () {
+  eq("build", modelOf({model: "SPSW-201PE15UL"}).build, "pro1pm");
+});

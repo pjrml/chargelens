@@ -64,8 +64,8 @@
       "path": "dist/install.html",
       "kind": "data",
       "enable": false,
-      "size": 30791,
-      "crc32": 1144923015
+      "size": 30888,
+      "crc32": 2330903485
     }
   ],
   "builds": {
@@ -136,8 +136,8 @@
           "path": "dist/install.html",
           "kind": "data",
           "enable": false,
-          "size": 30791,
-          "crc32": 1144923015
+          "size": 30888,
+          "crc32": 2330903485
         }
       ]
     },
@@ -207,8 +207,8 @@
           "path": "dist/install.html",
           "kind": "data",
           "enable": false,
-          "size": 30791,
-          "crc32": 1144923015
+          "size": 30888,
+          "crc32": 2330903485
         }
       ]
     },
@@ -278,8 +278,8 @@
           "path": "dist/install.html",
           "kind": "data",
           "enable": false,
-          "size": 30791,
-          "crc32": 1144923015
+          "size": 30888,
+          "crc32": 2330903485
         }
       ]
     }

@@ -83,10 +83,12 @@ const viaAp=h=>h==='192.168.33.1';
 const bleState=c=>{if(!c)return null;const en=typeof c.enable==='boolean'?c.enable:null,rp=c.rpc&&typeof c.rpc.enable==='boolean'?c.rpc.enable:null;return en===null&&rp===null?null:{en:en,rpc:rp}};
 const bleOn=b=>b?(b.en===true||b.rpc===true):null;
 const dbgOn=c=>{const w=c&&c.debug&&c.debug.websocket;return w&&typeof w.enable==='boolean'?w.enable:null};
-function hardenPlan(cur,b){const P=[];
+/* only models whose button is the PLUGS_UI one (btn 'ui') get the button step; the Pro 1PM never */
+const wantsUi=m=>!!m&&m.btn==='ui';
+function hardenPlan(cur,b,model){const P=[];
 [['cloud','Cloud','Cloud'],['mqtt','MQTT','MQTT']].forEach(x=>{if(b[x[0]]&&cur[x[0]]===true)P.push({rpc:x[1]+'.SetConfig',params:{config:{enable:false}},label:x[2]+' off'})});
 if(b.ble&&bleOn(cur.ble)){const k={};if(cur.ble.en===true)k.enable=false;if(cur.ble.rpc===true)k.rpc={enable:false};P.push({rpc:'BLE.SetConfig',params:{config:k},label:'Bluetooth off'})}
-if(b.button&&cur.in_mode&&cur.in_mode!=='detached')P.push({rpc:'PLUGS_UI.SetConfig',params:{config:{controls:{'switch:0':{in_mode:'detached'}}}},label:'Button does nothing'});
+if(b.button&&(model===undefined||wantsUi(model))&&cur.in_mode&&cur.in_mode!=='detached')P.push({rpc:'PLUGS_UI.SetConfig',params:{config:{controls:{'switch:0':{in_mode:'detached'}}}},label:'Button does nothing'});
 if(b.dbg&&cur.dbg===true)P.push({rpc:'Sys.SetConfig',params:{config:{debug:{websocket:{enable:false}}}},label:'Websocket debug logs off'});
 return P}
 /* the plan summary line: ok true = check mark, null = warning; the caller passes escaped strings */
@@ -132,7 +134,7 @@ return idleOk(null,ss,sw.current,cfgParse(raw))}
 async function gather(){const L=await list(),H={};
 for(const f of REL.files)if(OWN.indexOf(f.name)<0&&f.name!=='MailTpl'){const id=idOf(L,f.name);if(id!==null)H[f.name]=(await g('/rpc/Script.GetCode?id='+id+'&offset=0&len=80').then(r=>hdrLine(r.data),()=>undefined))}
 return{L:L,H:H}}
-async function curState(){const x=await Promise.all(['Cloud','MQTT','BLE','Sys'].map(n=>g('/rpc/'+n+'.GetConfig').catch(()=>null))),ui=MODEL.relay?await g('/rpc/PLUGS_UI.GetConfig').catch(()=>null):null;
+async function curState(){const x=await Promise.all(['Cloud','MQTT','BLE','Sys'].map(n=>g('/rpc/'+n+'.GetConfig').catch(()=>null))),ui=wantsUi(MODEL)?await g('/rpc/PLUGS_UI.GetConfig').catch(()=>null):null;
 const sw=ui&&ui.controls&&ui.controls['switch:0'];
 return{cloud:x[0]?!!x[0].enable:null,mqtt:x[1]?!!x[1].enable:null,ble:bleState(x[2]),in_mode:sw?sw.in_mode:null,dbg:dbgOn(x[3])}}
 const ck=(k,l,on,x)=>'<div class="f"><label><input type="checkbox" id="'+k+'"'+(on?' checked':'')+'>'+l+'</label>'+(x?'<div class="mu">'+x+'</div>':'')+'</div>';
@@ -142,7 +144,7 @@ let h='';
 try{
 DI=await g('/rpc/Shelly.GetDeviceInfo');MODEL=modelOf(DI);CUT=MODEL&&MODEL.relay?await g('/rpc/Switch.GetConfig?id=0').catch(()=>null):null;
 $('dev').textContent=(DI.model||'?')+', firmware '+(DI.fw_id||DI.ver||'?');
-h+=MODEL?row(true,'Tested model: '+esc(DI.model)):row(false,'This plug ('+esc(DI.model||'unknown')+') is not one of the models ChargeLens v1 was tested on (Shelly Plus Plug S, Plug S Gen3 and Plug PM Gen3 only).');
+h+=MODEL?row(true,'Tested model: '+esc(DI.model)):row(false,'This plug ('+esc(DI.model||'unknown')+') is not one of the models ChargeLens v1 was tested on (Shelly Plus Plug S, Plug S Gen3, Plug PM Gen3 and Pro 1PM only).');
 if(!MODEL){halt(h);return}
 $('app').innerHTML='<div class="c">'+h+row(null,'Checking the firmware (a few seconds)&hellip;')+'</div>';
 const cu=await g('/rpc/Shelly.CheckForUpdate').catch(()=>null);
@@ -213,7 +215,7 @@ const tz=$('o_tz')&&$('o_tz').checked&&TZ;
 if(tz){await rpc('Sys.SetConfig',{config:{location:{tz:TZ}}});log('Time zone set to '+esc(TZ))}
 if(upd){const cd=await g('/rpc/Sys.GetConfig').then(dbgOn).catch(()=>null);for(const p of hardenPlan({dbg:cd},{dbg:true})){try{await rpc(p.rpc,p.params);log(esc(p.label),'ok')}catch(e){log(esc(p.label)+' failed: '+esc(e.message),'er')}}}
 if(!upd){const on=k=>!!($(k)&&$(k).checked),b={cloud:on('h_cloud'),ble:on('h_ble'),mqtt:on('h_mqtt'),button:on('h_button'),dbg:on('h_dbg')};
-for(const p of hardenPlan(CUR,b)){try{await rpc(p.rpc,p.params);log(esc(p.label),'ok')}catch(e){log(esc(p.label)+' failed: '+esc(e.message),'er')}}}
+for(const p of hardenPlan(CUR,b,MODEL)){try{await rpc(p.rpc,p.params);log(esc(p.label),'ok')}catch(e){log(esc(p.label)+' failed: '+esc(e.message),'er')}}}
 await rpc('KVS.Delete',{key:'cc:dbgon'}).catch(()=>{});
 log('Stopping the installer (3 scripts is the limit)&hellip;');
 if(SELF)await rpc('Script.Stop',{id:Number(SELF)}).catch(()=>{});
