@@ -52,6 +52,11 @@ try:
     for bad in ("SetConfig", "PLUGS_UI", "plugpm_ui"):
         assert bad not in pro, "pro1pm Led.js contains %r" % bad
     assert "PLUGS_UI.SetConfig" in open(os.path.join(tmp, "dist", "Led.js"), "rb").read().decode("ascii")
+    # Setup page: the Pro never calls PLUGS_UI, sets the button with Switch.SetConfig
+    sp = open(os.path.join(tmp, "dist", "pro1pm", "SetupHtml.html"), "rb").read().decode("ascii")
+    assert "PLUGS_UI" not in sp and "plugpm_ui" not in sp, "pro1pm SetupHtml contains a UI rpc"
+    assert "Switch.SetConfig" in sp and "LED ring" not in sp
+    assert "PLUGS_UI.SetConfig" in open(os.path.join(tmp, "dist", "SetupHtml.html"), "rb").read().decode("ascii")
     # check_models: btn must match the build's button flags
     bd = shelly.load_builds()
     build.check_models(bd)

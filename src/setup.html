@@ -30,6 +30,9 @@ document.querySelector('img.lg').src=document.querySelector('link[rel=icon]').hr
 /* ==== PURE ==== */
 /*@lib cfg_lib.js*/
 const MODELS={"SNPL-00112EU":{gen:2,maxA:12,maxW:2500,build:"plugs",relay:1,btn:"ui"},"EF3PL-00112EU":{gen:3,maxA:12,maxW:2500,build:"plugs",relay:1,btn:"ui"},"S3PL-30116EU":{gen:3,maxA:16,maxW:3680,build:"plugpmg3",relay:0,btn:0},"SPSW-201PE15UL":{gen:2,maxA:15,maxW:3450,build:"pro1pm",relay:1,btn:"sw"}};
+//@if btnsw
+const INMODES=[['detached','does nothing'],['follow','relay follows the switch'],['flip','each switch change toggles the relay'],['momentary','each press toggles the relay (push button)'],['activate','only turns the relay on']];
+//@end
 /* update gate, identical to src/install.html (tools/build.py checks both copies): no open session and current not above the residual threshold */
 const idleOk=(st,ss,current,cfg)=>(ss===null||ss===undefined)&&typeof current==='number'&&current<=cfg.r;
 function ssState(code,value){if(code)return code===-105?null:'?';try{return JSON.parse(value)}catch(e){return '?'}}
@@ -63,8 +66,11 @@ const cl=cut&&cut.current_limit;
 if(!e.y&&typeof cl==='number'&&raw.y>=cl)e.y='Below the relay current cut-off ('+cl+' A): lower it, or raise the cut-off in the plug settings';
 //@end
 const tz=String(f.tz||'').trim();if(!tz)e.tz='Enter a time zone, e.g. Europe/Berlin';
-//@if relay
+//@if btnui
 if(f.in_mode!=='detached'&&f.in_mode!=='momentary')e.in_mode='Pick one';
+//@end
+//@if btnsw
+if(!INMODES.some(x=>x[0]===f.in_mode))e.in_mode='Pick one';
 //@end
 const name=String(f.name||'').trim();if(name.length>64)e.name='At most 64 characters';
 if(f.ap&&f.ap.on&&String(f.ap.pass||'').length<8)e.ap_pass='At least 8 characters';
@@ -81,8 +87,11 @@ return{cfg:cfg,mail:mail,native:{tz:tz,name:name},errors:e}}
 function writePlan(o,n){const P=[],a=o.native,b=n.native;
 if(n.cfg!==null&&n.cfg!==o.cfg)P.push({rpc:'KVS.Set',params:{key:'cc:cfg',value:n.cfg},label:'Settings (cc:cfg)'});
 if(n.mail!==null&&n.mail!==o.mail)for(let i=0;i<n.mail.length;i+=4000){const p={name:'MailTpl',code:n.mail.slice(i,i+4000)};if(i>0)p.append=true;P.push({rpc:'Script.PutCode',params:p,label:'Mail template'+(n.mail.length>4000?' ('+(i/4000+1)+'/'+Math.ceil(n.mail.length/4000)+')':'')})}
-//@if relay
+//@if btnui
 if(b.in_mode!==a.in_mode)P.push({rpc:'PLUGS_UI.SetConfig',params:{config:{controls:{'switch:0':{in_mode:b.in_mode}}}},label:'Button'});
+//@end
+//@if btnsw
+if(b.in_mode!==a.in_mode)P.push({rpc:'Switch.SetConfig',params:{id:0,config:{in_mode:b.in_mode}},label:'Button'});
 //@end
 const sy={};if(b.tz!==a.tz)sy.location={tz:b.tz};if(b.name!==a.name)sy.device={name:b.name};
 if(Object.keys(sy).length)P.push({rpc:'Sys.SetConfig',params:{config:sy},label:'Time zone / name'});
@@ -148,7 +157,7 @@ const dbgOn=c=>{const w=c&&c.debug&&c.debug.websocket;return w&&typeof w.enable=
 function hardenPlan(cur,b){const P=[];
 [['cloud','Cloud','Cloud'],['mqtt','MQTT','MQTT']].forEach(x=>{if(b[x[0]]&&cur[x[0]]===true)P.push({rpc:x[1]+'.SetConfig',params:{config:{enable:false}},label:x[2]+' off'})});
 if(b.ble&&bleOn(cur.ble)){const k={};if(cur.ble.en===true)k.enable=false;if(cur.ble.rpc===true)k.rpc={enable:false};P.push({rpc:'BLE.SetConfig',params:{config:k},label:'Bluetooth off'})}
-//@if relay
+//@if btnui
 if(b.button&&cur.in_mode&&cur.in_mode!=='detached')P.push({rpc:'PLUGS_UI.SetConfig',params:{config:{controls:{'switch:0':{in_mode:'detached'}}}},label:'Button does nothing'});
 //@end
 if(b.dbg&&cur.dbg===true)P.push({rpc:'Sys.SetConfig',params:{config:{debug:{websocket:{enable:false}}}},label:'Websocket debug logs off'});
@@ -169,6 +178,9 @@ const fl=(k,l,h,v,x)=>'<div class="f"><label for="f_'+k+'">'+l+'</label><input i
 const sl=(k,l,o,v)=>'<div class="f"><label for="f_'+k+'">'+l+'</label><select id="f_'+k+'">'+o.map(x=>'<option value="'+x[0]+'"'+(x[0]===v?' selected':'')+'>'+x[1]+'</option>').join('')+'</select><div class="er" id="e_'+k+'"></div></div>';
 const tx=(k,l,v)=>fl(k,l,'',v,'autocomplete="off" autocapitalize="off"');
 function draw(c,n,mt){
+//@if !led
+KEEP={lo:c.lo,lb:c.lb};
+//@end
 $('app').innerHTML=
 '<div class="c"><div class="lab">Thresholds</div><div class="bar" id="bar"></div><div class="mu" id="leg"></div>'+
 //@if relay
@@ -186,24 +198,40 @@ fl('r','Residual current (A)','At or below this the socket counts as idle.',c.r)
 '<div class="f"><a href="'+cutLink(location.host)+'" target="_blank" rel="noopener">Open the plug settings</a><div class="mu">Opens the Shelly web UI in a new tab: Output protections.</div></div></div>'+
 //@end
 '<div class="c"><div class="lab">Device</div>'+tx('name','Device name (optional, up to 64 characters)',n.name)+'</div>'+
-//@if relay
+//@if btnui
 '<div class="c"><div class="lab">Button</div>'+sl('in_mode','The button',[['detached','does nothing'],['momentary','toggles the relay']],n.in_mode)+'</div>'+
+//@end
+//@if btnsw
+'<div class="c"><div class="lab">Button</div>'+sl('in_mode','The input',INMODES,n.in_mode)+'</div>'+
 //@end
 '<div class="c"><div class="lab">Price</div>'+fl('p','Price per kWh (0 = not set)','',c.p)+tx('cu','Currency label (1 to 4 characters)',c.cu)+sl('ds','Decimal separator',[['.','Dot (1.50)'],[',','Comma (1,50)']],c.ds)+sl('df','Date format',[['YMD','2026-11-20'],['DMY','20/11/2026'],['MDY','11/20/2026']],c.df)+'</div>'+
 '<div class="c"><div class="lab">Time</div>'+tx('tz','Time zone (e.g. Europe/Berlin)',n.tz)+'<button id="tzp" class="sm">Use this phone\'s time zone</button><div class="mu" id="clk" style="margin-top:10px"></div><button id="ts" class="sm">Set clock from this phone</button></div>'+
+//@if led
 '<div class="c"><div class="lab">LED ring</div><div class="f"><label><input type="checkbox" id="f_lo"'+(c.lo?' checked':'')+'>Use the LED ring</label></div>'+fl('lb','Brightness (5 to 100)','',c.lb)+
 '<div class="mu" style="margin-top:10px"><span class="dt" style="background:#3b82f6;margin-left:0"></span>idle<span class="dt" style="background:#ef4444"></span>on, not charging<span class="dt" style="background:#10b981"></span>charging<span class="dt" style="background:#f59e0b"></span>above normal<br><span class="dt" style="background:#a855f7;margin-left:0"></span>purple / <span class="dt" style="background:#f97316;margin-left:0"></span>orange: the clock is unknown, set it.</div></div>'+
+//@end
 '<div class="c"><div class="lab">Mail</div>'+tx('to','To',mt.to)+tx('cc','Cc',mt.cc)+tx('bcc','Bcc',mt.bcc)+tx('subject','Subject',mt.subject)+tx('lang','Language of {month_name} (e.g. pt-PT; empty = the phone\'s)',mt.lang)+
 '<div class="f"><label for="f_body">Body</label><textarea id="f_body" autocapitalize="sentences">'+esc(mt.body)+'</textarea><div class="er" id="e_body"></div></div>'+
 '<div class="mu" style="margin-top:8px">Placeholders: {month_name} {month} {year} {total_kwh} {total_cost} {currency} {price} {outside_kwh} {session_count} {sessions_table} {device_name}</div></div>';
 bands()}
+//@if !led
+let KEEP={lo:0,lb:50};
+//@end
 const num=k=>{const s=$('f_'+k).value.trim().replace(',','.');return s===''?NaN:Number(s)};
 function readForm(){const f={},v=k=>$('f_'+k).value;
+//@if led
 ['r','g','y','h','hr','hs','sg','p','lb'].forEach(k=>f[k]=num(k));
-//@if relay
-f.cu=v('cu').trim();f.ds=v('ds');f.df=v('df');f.lo=$('f_lo').checked?1:0;f.in_mode=v('in_mode');f.tz=v('tz');f.name=v('name');
 //@else
+['r','g','y','h','hr','hs','sg','p'].forEach(k=>f[k]=num(k));f.lb=KEEP.lb;
+//@end
+//@if led&relay
+f.cu=v('cu').trim();f.ds=v('ds');f.df=v('df');f.lo=$('f_lo').checked?1:0;f.in_mode=v('in_mode');f.tz=v('tz');f.name=v('name');
+//@end
+//@if led&!relay
 f.cu=v('cu').trim();f.ds=v('ds');f.df=v('df');f.lo=$('f_lo').checked?1:0;f.tz=v('tz');f.name=v('name');
+//@end
+//@if !led&relay
+f.cu=v('cu').trim();f.ds=v('ds');f.df=v('df');f.lo=KEEP.lo;f.in_mode=v('in_mode');f.tz=v('tz');f.name=v('name');
 //@end
 f.mail={to:v('to').trim(),cc:v('cc').trim(),bcc:v('bcc').trim(),subject:v('subject'),body:v('body').replace(/\r\n?/g,'\n'),lang:v('lang').trim()};return f}
 //@if relay
@@ -216,9 +244,13 @@ $('leg').textContent=ok?'0 A to '+m+' A':'Check the three thresholds.'}
 function clock(){return g('/rpc/Sys.GetStatus').then(s=>{$('clk').innerHTML=s.unixtime>1.7e9?'Clock: '+new Date((s.unixtime+(s.utc_offset||0))*1000).toISOString().slice(0,16).replace('T',' ')+(s.utc_offset===undefined?' (UTC)':'')+' <span class="ok">&#10003;</span>':'<span style="color:var(--warn)">&#9888; Clock unknown.</span>'}).catch(e=>{})}
 async function load(){
 const raw=await g('/rpc/KVS.Get?key=cc:cfg').then(r=>r.value).catch(e=>null);
-//@if relay
+//@if btnui
 const [mc,sw,ui,sy,di]=await Promise.all([scode('MailTpl').catch(e=>null),g('/rpc/Switch.GetConfig?id=0').catch(e=>null),g('/rpc/PLUGS_UI.GetConfig'),g('/rpc/Sys.GetConfig'),g('/rpc/Shelly.GetDeviceInfo')]);
-//@else
+//@end
+//@if btnsw
+const [mc,sw,sy,di]=await Promise.all([scode('MailTpl').catch(e=>null),g('/rpc/Switch.GetConfig?id=0').catch(e=>null),g('/rpc/Sys.GetConfig'),g('/rpc/Shelly.GetDeviceInfo')]);
+//@end
+//@if !relay
 const [mc,sy,di]=await Promise.all([scode('MailTpl').catch(e=>null),g('/rpc/Sys.GetConfig'),g('/rpc/Shelly.GetDeviceInfo')]);
 //@end
 MODEL=MODELS[di.model]||MODEL;
@@ -228,9 +260,13 @@ CUT=cutOf(sw);let o=null;try{o=JSON.parse(raw)}catch(e){}PROP=!(o&&typeof o.y===
 //@else
 PROP=false;
 //@end
-//@if relay
+//@if btnui
 const n={in_mode:((ui.controls||{})['switch:0']||{}).in_mode||'detached',tz:(sy.location||{}).tz||'',name:String((sy.device||{}).name||'')};
-//@else
+//@end
+//@if btnsw
+const n={in_mode:(sw||{}).in_mode||'detached',tz:(sy.location||{}).tz||'',name:String((sy.device||{}).name||'')};
+//@end
+//@if !relay
 const n={tz:(sy.location||{}).tz||'',name:String((sy.device||{}).name||'')};
 //@end
 const m={to:mt.to,cc:mt.cc,bcc:mt.bcc,subject:mt.subject===undefined?MAILD.subject:mt.subject,body:mt.body===undefined?MAILD.body:mt.body,lang:typeof mt.lang==='string'?mt.lang:''};
@@ -252,13 +288,17 @@ tx('ap_ssid','Network name (SSID)',ap.ssid||apSsid(DI.mac))+
 '<div class="f"><label for="ap_pass">Password (at least 8 characters)</label><input id="ap_pass" type="password" autocomplete="new-password"><div class="er" id="e_ap_pass"></div></div>'+
 ck('ap_on','Access point on',ap.enable)+'<button id="apx">Apply access point</button><div id="ap_res"></div></div>'+
 '<div class="c"><div class="lab">Hardening</div>'+hs.map(x=>{const on=x[0]==='ble'?bleOn(n.ble):n[x[0]];return on===null?'<div class="f">'+x[1]+': <span class="mu">unknown</span></div>':'<div class="f"><label>'+(on?'<input type="checkbox" id="hb_'+x[0]+'" checked><span style="color:var(--warn)">&#9888;</span> Turn '+x[1]+' off (on now)':'<span class="ok">&#10003;</span> '+x[1]+': off')+'</label>'+(x[2]&&on?'<div class="mu">'+x[2]+'</div>':'')+'</div>'}).join('')+
-//@if relay
+//@if btnui
 '<div class="f"><label>'+(n.in_mode==='detached'?'<span class="ok">&#10003;</span> The button does nothing':'<input type="checkbox" id="hb_button" checked><span style="color:var(--warn)">&#9888;</span> Make the button do nothing (it toggles the relay)')+'</label></div>'+
 //@end
 '<div class="mu" style="margin-top:8px">Fix applies the ticked items.</div><button id="hf">Fix</button><div id="hr_res"></div></div>'+
 '<div class="c"><div class="lab">Backup</div><div class="mu">Settings, mail template and device options. No passwords and no energy data.</div>'+
 '<button id="ex">Export configuration</button><button id="im">Import configuration</button><input type="file" id="imf" accept=".json,application/json" style="display:none"><div id="im_res"></div><div id="im_go"></div></div>'+
+//@if led
 '<div class="c"><div class="lab">About</div><div class="mu" id="ab">&hellip;</div><div style="margin-top:8px"><a href="https://github.com/pjrml/chargelens#readme" target="_blank" rel="noopener">Documentation</a></div><button id="up">Check for updates</button><div class="mu">Pauses this page and the LED while the installer runs (the plug runs at most 3 scripts). The meter keeps counting.</div><div id="up_res" class="mu"></div></div>';
+//@else
+'<div class="c"><div class="lab">About</div><div class="mu" id="ab">&hellip;</div><div style="margin-top:8px"><a href="https://github.com/pjrml/chargelens#readme" target="_blank" rel="noopener">Documentation</a></div><button id="up">Check for updates</button><div class="mu">Pauses this page while the installer runs. The meter keeps counting.</div><div id="up_res" class="mu"></div></div>';
+//@end
 about()}
 let VER='dev';
 async function about(){let k='?',r='?';VER='dev';
@@ -288,7 +328,7 @@ if(id==='tzp')$('f_tz').value=Intl.DateTimeFormat().resolvedOptions().timeZone||
 if(id==='ts'){try{await g(B+'time?set='+Math.floor(Date.now()/1000));clock()}catch(x){$('clk').textContent='Could not set the clock'}}
 if(id==='save')save();
 if(id==='apx')apApply();
-//@if relay
+//@if btnui
 if(id==='hf'){const P=hardenPlan({cloud:OLD.native.cloud,ble:OLD.native.ble,mqtt:OLD.native.mqtt,in_mode:OLD.native.in_mode,dbg:OLD.native.dbg},['cloud','ble','mqtt','button','dbg'].reduce((a,k)=>{const x=$('hb_'+k);a[k]=!!(x&&x.checked);return a},{}));if(!P.length){$('hr_res').innerHTML='<div class="mu">Nothing to fix.</div>';return}await runPlan(P,'hr_res','Done.');try{await load()}catch(x){}}
 //@else
 if(id==='hf'){const P=hardenPlan({cloud:OLD.native.cloud,ble:OLD.native.ble,mqtt:OLD.native.mqtt,dbg:OLD.native.dbg},['cloud','ble','mqtt','dbg'].reduce((a,k)=>{const x=$('hb_'+k);a[k]=!!(x&&x.checked);return a},{}));if(!P.length){$('hr_res').innerHTML='<div class="mu">Nothing to fix.</div>';return}await runPlan(P,'hr_res','Done.');try{await load()}catch(x){}}

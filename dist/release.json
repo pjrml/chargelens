@@ -254,8 +254,8 @@
           "path": "dist/pro1pm/SetupHtml.html",
           "kind": "data",
           "enable": false,
-          "size": 34057,
-          "crc32": 2795543674
+          "size": 32953,
+          "crc32": 2484225734
         },
         {
           "name": "MailTpl",

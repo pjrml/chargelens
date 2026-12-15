@@ -130,7 +130,7 @@ t("write_plan_only_changed", function () {
   eq("params", pl[0].params, {key: "cc:cfg", value: '{"v":1,"p":0.3}'});
   eq("none when equal", writePlan(a, st({})), []);
 });
-//@if relay
+//@if btnui
 t("write_plan_never_switch_set", function () {
   let a = st({});
   let b = st({r: 0.2, g: 6, p: 1, y: 10, in_mode: "momentary", tz: "UTC", name: "X",
@@ -303,7 +303,7 @@ t("ble_state", function () {
 });
 t("harden_plan_only_needed", function () {
   let c = {cloud: true, ble: {en: null, rpc: false}, mqtt: true, in_mode: "momentary"};
-  //@if relay
+  //@if btnui
   eq("all boxes", hardenPlan(c, {cloud: true, ble: true, mqtt: true, button: true}).map(function (p) { return p.rpc; }),
     ["Cloud.SetConfig", "MQTT.SetConfig", "PLUGS_UI.SetConfig"]);
   //@else
@@ -311,7 +311,7 @@ t("harden_plan_only_needed", function () {
     ["Cloud.SetConfig", "MQTT.SetConfig"]);
   //@end
   eq("cloud params", hardenPlan(c, {cloud: true})[0].params, {config: {enable: false}});
-  //@if relay
+  //@if btnui
   eq("button params", hardenPlan(c, {button: true})[0].params, {config: {controls: {"switch:0": {in_mode: "detached"}}}});
   //@else
   eq("no button item", hardenPlan(c, {button: true}), []);
@@ -407,5 +407,56 @@ t("pm_harden_no_button", function () {
 t("pm_nocut_text", function () {
   eq("string", typeof NOCUT, "string");
   eq("circuit breaker", NOCUT.indexOf("circuit breaker") >= 0, true);
+});
+//@end
+
+// ---- rc.11: button modes by build (btnui: two choices via PLUGS_UI; btnsw: five Pro modes via Switch.SetConfig) ----
+//@if btnsw
+let PRO = MODELS["SPSW-201PE15UL"];
+t("pro_inmode_read", function () {
+  ["detached", "follow", "flip", "momentary", "activate"].forEach(function (m) {
+    eq("accepted " + m, validateForm(form({in_mode: m}), PRO).errors.in_mode, undefined);
+  });
+  eq("x refused", validateForm(form({in_mode: "x"}), PRO).errors.in_mode, "Pick one");
+  eq("choices", INMODES, [["detached", "does nothing"], ["follow", "relay follows the switch"], ["flip", "each switch change toggles the relay"],
+    ["momentary", "each press toggles the relay (push button)"], ["activate", "only turns the relay on"]]);
+});
+t("pro_plan_inmode", function () {
+  let a = st({in_mode: "follow"}), b = st({in_mode: "flip"}), pl = writePlan(a, b);
+  eq("one step", pl, [{rpc: "Switch.SetConfig", params: {id: 0, config: {in_mode: "flip"}}, label: "Button"}]);
+});
+t("pro_save_nochange", function () {
+  eq("no steps", writePlan(st({in_mode: "follow"}), st({in_mode: "follow"})), []);
+});
+t("pro_no_hardening", function () {
+  let pl = hardenPlan({cloud: true, ble: "on", mqtt: true, in_mode: "follow", dbg: false}, {cloud: true, ble: true, mqtt: true, button: true, dbg: false});
+  eq("no button label", pl.filter(function (p) { return p.label === "Button does nothing"; }), []);
+  eq("no PLUGS_UI", pl.filter(function (p) { return p.rpc.indexOf("PLUGS_UI") >= 0; }), []);
+});
+t("import_inmode_other_model", function () {
+  let s = cur({model: "SPSW-201PE15UL", native: {in_mode: "follow", tz: "Europe/Berlin", name: "My plug", ap: {ssid: "chargelens-ab12", enable: true}, cloud: false, ble: {en: false, rpc: false}, mqtt: false}});
+  let d = JSON.parse(JSON.stringify(exportDoc(s, "dev", NOW))), ok = importCheck(d, PRO, s);
+  eq("valid mode ok", ok.ok, true);
+  d.native.in_mode = "x";
+  let r = importCheck(d, PRO, s);
+  eq("refused", r.ok, false);
+  eq("notice", r.errors, ["in_mode: Pick one"]);
+  eq("no change", r.changes, []);
+  eq("nothing next", r.next, null);
+});
+//@end
+//@if btnui
+t("ui_inmode_not_pro_value", function () {
+  eq("follow refused", validateForm(form({in_mode: "follow"}), M2).errors.in_mode, "Pick one");
+  eq("no Switch.SetConfig", writePlan(st({in_mode: "detached"}), st({in_mode: "momentary"})).map(function (p) { return p.rpc; }), ["PLUGS_UI.SetConfig"]);
+});
+t("import_inmode_other_model", function () {
+  let s = cur({}), d = JSON.parse(JSON.stringify(exportDoc(s, "dev", NOW)));
+  d.native.in_mode = "follow";
+  let r = importCheck(d, M2, s);
+  eq("refused", r.ok, false);
+  eq("notice", r.errors, ["in_mode: Pick one"]);
+  eq("no change", r.changes, []);
+  eq("nothing next", r.next, null);
 });
 //@end
