@@ -396,11 +396,11 @@ def delscript(ip, name_or_id):
 
 
 FEATURES_KNOWN = ("relay", "led", "btnui", "btnsw")
-FEATURE_MARK = re.compile(r"^[ 	]*(?://|<!--)[ 	]*@(if|else|end)(?:[ 	]+(!?)(\w+))?[ 	]*(?:-->)?[ 	]*$")
+FEATURE_MARK = re.compile(r"^[ 	]*(?://|<!--)[ 	]*@(if|else|end)(?:[ 	]+(!?\w+(?:&!?\w+)*))?[ 	]*(?:-->)?[ 	]*$")
 
 
 def apply_features(code, features, where=""):
-    """Resolve whole-line markers (//@if FLAG, //@if !FLAG, //@else, //@end, or the <!--@if FLAG--> form) for the
+    """Resolve whole-line markers (//@if FLAG, //@if !FLAG, //@if a&!b (AND of terms, each optionally negated), //@else, //@end, or the <!--@if FLAG--> form) for the
     given feature list. Marker lines and dropped lines disappear. No nesting, one @else per block; any mistake
     raises ValueError naming WHERE and the 1-based line number."""
     out = []
@@ -411,15 +411,21 @@ def apply_features(code, features, where=""):
             if state is None or (state[0] != state[1]):
                 out.append(line)
             continue
-        kind, neg, flag = m.group(1), m.group(2), m.group(3)
+        kind, flag = m.group(1), m.group(2)
         here = "%s line %d" % (where, n)
         if kind == "if":
-            if flag is None or flag not in FEATURES_KNOWN:
+            if flag is None:
                 raise ValueError("%s: unknown feature flag %r" % (here, flag))
+            keep = True
+            for term in flag.split("&"):
+                name = term.lstrip("!")
+                if name not in FEATURES_KNOWN:
+                    raise ValueError("%s: unknown feature flag %r" % (here, name))
+                if (name in features) == term.startswith("!"):
+                    keep = False
             if state is not None:
                 raise ValueError("%s: nested @if (opened at line %d)" % (here, state[2]))
-            has = flag in features
-            state = [has != bool(neg), False, n]
+            state = [keep, False, n]
         else:
             if flag is not None:
                 raise ValueError("%s: @%s takes no flag" % (here, kind))

@@ -55,9 +55,8 @@ function ledColour(b, noClock, c) {
 //@end
 
 // Ring code is the `led` flag. Where it also depends on the relay, the two variants are separate blocks keyed by
-// `btnui` (the relay + ring build, plugs) and `!relay` (the ring-only Plug PM Gen3 build): the marker syntax has no
-// nesting or AND, and the Pro build (relay, no led) must carry neither.
-//@if btnui
+// `led&relay` (plugs) and `led&!relay` (Plug PM Gen3); the Pro build (relay, no led) carries neither.
+//@if led&relay
 // relay off (PLUGS_UI 'off' colour): dark, or purple while the clock is unknown
 function ledOff(noClock, c) {
   if (noClock) return {rgb: [60, 0, 100], brightness: c.lb};
@@ -75,7 +74,7 @@ function ledParams(w, b, noClock, c) {
   return {config: {leds: {mode: "switch", colors: colors}}};
 }
 //@end
-//@if !relay
+//@if led&!relay
 // SetConfig params for a ledWrite result w ("band" or the off mode). The Plug PM Gen3 ring has no off colour.
 function ledParams(w, b, noClock, c) {
   if (w !== "band") return {config: {leds: {mode: "off"}}};
@@ -95,11 +94,13 @@ function bandEventData(b) { return {b: b}; }
 //@if relay
 let MC = "switch:0";  // metering component
 //@end
-//@if btnui
+//@if led&relay
 let UI_SET = "PLUGS_UI.SetConfig";
 //@end
 //@if !relay
 let MC = "pm1:0";
+//@end
+//@if led&!relay
 let UI_SET = "plugpm_ui.SetConfig";
 //@end
 let POLL_MS = 2000;

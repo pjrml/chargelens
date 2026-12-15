@@ -32,7 +32,7 @@ t("colours", function () {
   eq("yellow", ledColour(3, false, LED_DEF).rgb, [100, 70, 0]);
 });
 //@end
-//@if btnui
+//@if led&relay
 t("ledOff", function () {
   eq("relay off dark", ledOff(false, LED_DEF), {rgb: [0, 0, 0], brightness: 0});
 });
@@ -56,7 +56,7 @@ t("noClock", function () {
   eq("clock set", clockOk({unixtime: 1795118767}), true);
 });
 //@end
-//@if btnui
+//@if led&relay
 t("noClock off", function () {
   eq("off -> purple", ledOff(true, LED_DEF), {rgb: [60, 0, 100], brightness: 50});
 });
@@ -88,7 +88,7 @@ t("brightness_cfg", function () {
   eq("no clock", ledColour(0, true, c).brightness, 20);
 });
 //@end
-//@if btnui
+//@if led&relay
 t("brightness_off", function () {
   let c = {r: 0.1, g: 5, y: 11, h: 0.3, hr: 0.05, hs: 10, lo: 1, lb: 20};
   eq("no clock off", ledOff(true, c).brightness, 20);
@@ -112,7 +112,7 @@ t("led_def", function () {
   eq("defaults", LED_DEF, {r: 0.1, g: 5, y: 11, h: 0.3, hr: 0.05, hs: 10, lo: 1, lb: 50});
 });
 
-//@if btnui
+//@if led&relay
 t("ledParams", function () {
   let on = ledColour(2, false, LED_DEF);
   eq("band", ledParams("band", 2, false, LED_DEF),
@@ -122,7 +122,7 @@ t("ledParams", function () {
   eq("off mode", ledParams("off", 2, false, LED_DEF), {config: {leds: {mode: "off"}}});
 });
 //@end
-//@if !relay
+//@if led&!relay
 t("ledParams", function () {
   let on = ledColour(2, false, LED_DEF);
   eq("band", ledParams("band", 2, false, LED_DEF),

@@ -38,7 +38,7 @@ function expandLibs(file, code, pageOnly) {
 // Feature markers: whole lines //@if FLAG, //@if !FLAG, //@else, //@end (or the <!--@if FLAG--> form).
 // Mirrors apply_features in tools/shelly.py (same regex, same errors).
 const FEATURES_KNOWN = ["relay", "led", "btnui", "btnsw"];
-const FEATURE_MARK = /^[ \t]*(?:\/\/|<!--)[ \t]*@(if|else|end)(?:[ \t]+(!?)(\w+))?[ \t]*(?:-->)?[ \t]*$/;
+const FEATURE_MARK = /^[ \t]*(?:\/\/|<!--)[ \t]*@(if|else|end)(?:[ \t]+(!?\w+(?:&!?\w+)*))?[ \t]*(?:-->)?[ \t]*$/;
 function applyFeatures(code, features, where) {
   const out = [];
   let state = null;  // [keepIfBranch, inElse, openedLine]
@@ -49,11 +49,17 @@ function applyFeatures(code, features, where) {
       if (state === null || state[0] !== state[1]) out.push(lines[i]);
       continue;
     }
-    const kind = m[1], neg = m[2], flag = m[3], here = where + " line " + n;
+    const kind = m[1], flag = m[2], here = where + " line " + n;
     if (kind === "if") {
-      if (flag === undefined || FEATURES_KNOWN.indexOf(flag) < 0) throw new Error(here + ": unknown feature flag " + flag);
+      if (flag === undefined) throw new Error(here + ": unknown feature flag " + flag);
+      let keep = true;
+      for (const term of flag.split("&")) {
+        const name = term.replace(/^!/, "");
+        if (FEATURES_KNOWN.indexOf(name) < 0) throw new Error(here + ": unknown feature flag " + name);
+        if ((features.indexOf(name) >= 0) === term.startsWith("!")) keep = false;
+      }
       if (state !== null) throw new Error(here + ": nested @if (opened at line " + state[2] + ")");
-      state = [(features.indexOf(flag) >= 0) !== !!neg, false, n];
+      state = [keep, false, n];
     } else {
       if (flag !== undefined) throw new Error(here + ": @" + kind + " takes no flag");
       if (state === null) throw new Error(here + ": @" + kind + " without @if");

@@ -35,6 +35,20 @@ assert A(html, ["relay"]) == "a\nb\nd" and A(html, []) == "a\nc\nd"
 assert A("a\n<!-- @if relay -->\nb\n<!--@end-->", []) == "a"
 odd = "a\n//@if relay x\nb"
 assert A(odd, []) == odd
+# AND form: relay&led, each term may be negated, no OR
+for rl in (False, True):
+    for ld in (False, True):
+        ft = (["relay"] if rl else []) + (["led"] if ld else [])
+        for expr, want in (("relay&led", rl and ld), ("relay&!led", rl and not ld),
+                           ("!relay&led", ld and not rl), ("!relay&!led", not rl and not ld)):
+            assert A("//@if %s\nx\n//@end" % expr, ft) == ("x" if want else ""), (expr, ft)
+            assert A("<!--@if %s-->\nx\n<!--@end-->" % expr, ft) == ("x" if want else ""), (expr, ft)
+assert A("//@if relay&led&!btnui\nx\n//@else\ny\n//@end", ["relay", "led"]) == "x"
+fails("//@if relay&nope\nx\n//@end", "nope")
+fails("//@if nope&relay\nx\n//@end", "nope")
+fails("//@if !nope&relay\nx\n//@end", "nope")
+odd2 = "a\n//@if relay|led\nb"
+assert A(odd2, []) == odd2
 fails("//@if rely\nx\n//@end", "line 1")
 fails("a\n//@if relay\n//@if relay\n//@end", "line 3")
 fails("//@if relay\n//@else\n//@else\n//@end", "line 3")
