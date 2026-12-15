@@ -199,13 +199,16 @@ async function putScript(L,n,t,f){let id=idOf(L,n);if(id===null){id=(await rpc('
 const cs=chunks(t,4000);for(let i=0;i<cs.length;i++)await rpc('Script.PutCode',{id:id,code:cs[i],append:i>0});
 if(await code(id)!==t)throw new Error(n+': stored code differs from the download');
 await rpc('Script.SetConfig',{id:id,config:{enable:!!f.enable}});return id}
+/* stored size of a script; a failed read is retried, never taken as 0 (that made a full Gen2 refuse updates) */
+async function csize(id){for(let i=0;i<3;i++){try{const r=await g('/rpc/Script.GetCode?id='+id+'&offset=0&len=1');if(typeof r.left==='number')return 1+r.left}catch(e){}await new Promise(z=>setTimeout(z,1500))}
+throw new Error('could not read the stored scripts (device busy). Nothing was changed; try again in a minute')}
 async function stopS(L,n){const id=idOf(L,n);if(id!==null)await rpc('Script.Stop',{id:id}).catch(()=>{})}
 async function run(){const upd=PLAN.mode==='update';let wrote=false,stopped=[];
 try{
 const files=await fetchAll();
 if(upd&&!await idle())throw new Error('The device started charging. Nothing was changed; try again when the car is unplugged.');
 const L=await list(),own=['Led','Page','Meter'];
-{const old={};for(const n of PLAN.write.concat(SELF&&loaderEntry(REL)?['Installer']:[])){const id=idOf(L,n);if(id!==null)old[n]=await g('/rpc/Script.GetCode?id='+id+'&offset=0&len=1').then(r=>1+r.left,()=>0)}
+{const old={};for(const n of PLAN.write.concat(SELF&&loaderEntry(REL)?['Installer']:[])){const id=idOf(L,n);if(id!==null)old[n]=await csize(id)}
 const st=await g('/rpc/Sys.GetStatus').catch(()=>null),sh=fsShort(st&&st.fs_free,PLAN.write.concat(SELF&&loaderEntry(REL)?['Installer']:[]).map(n=>REL.files.find(x=>x.name===n)),old);
 if(sh!==null)throw new Error('the device file system is too full ('+sh+' bytes short). Nothing was changed. Free space by deleting scripts you do not need, then try again')}
 for(const n of PLAN.stop){log('Stopping '+esc(n));await stopS(L,n);stopped.push(n)}
