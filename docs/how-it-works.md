@@ -24,14 +24,16 @@ rewrites the `Installer` with the installed version's loader.
 
 ## Device limits that shape the code
 
-Verified on a Plus Plug S (firmware 1.7.x), a Plug S Gen3 and a Plug PM Gen3 (same 25 KB script heap, 10 stored / 3 running scripts); the code targets the smaller Gen2 limits.
+Verified on a Plus Plug S (firmware 1.7.x), a Plug S Gen3, a Plug PM Gen3 and a Pro 1PM (firmware 2.2.0) (same 25 KB script heap, 10 stored / 3 running scripts); the code targets the smaller Gen2 limits.
 
 - 3 scripts enabled, 3 running, 10 stored; one script at most 65535 bytes.
 - About 25 KB of heap shared by all running scripts. Heap is spent on declared functions (~27 B each plus the
   name), parameters, global variables and live objects, arrays and strings; function bodies, locals, string
   literals inside functions and comments are free until executed.
-- ChargeLens leaves about 14 KB free with the three running (Plus Plug S Gen2); any growth of `Meter`, `Led` or
-  `Page` must be measured.
+- ChargeLens leaves about 14 KB free with the three running; any growth of `Meter`, `Led` or `Page` must be
+  measured. Script heap free (`mem_free`) with `Meter`, `Led` and `Page` running, measured for 1.0.0-rc.11
+  (2026-12-15): Plus Plug S Gen2 14.8 KB, Plug PM Gen3 14.4 KB, Pro 1PM 15.0 KB. Peaks seen: `Meter` 13.1 KB,
+  `Page` 6.7 KB while it serves a page.
 - A script's HTTP reply is at most 4096 bytes; at most 5 endpoints per script; no `Array.sort`; script code is
   ASCII only (the build converts other characters to escapes); a `Shelly.call` during script load can be rejected,
   so work is deferred to a timer.
